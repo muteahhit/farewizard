@@ -1,0 +1,51 @@
+==============================================================================
+  FARE WIZARD — GRUP ÜCRETİ ÇALIŞMA SİHİRBAZI
+  TAŞINABİLİR KULLANIM VE KURULUM KILAVUZU
+==============================================================================
+
+1. HIZLI BAŞLANGIÇ (ŞİFRESİZ / KULLANICI GİRİŞSİZ)
+------------------------------------------------------------------------------
+- Fare Wizard herhangi bir kullanıcı adı, şifre veya kurulum gerektirmez.
+- Klasördeki "Tek_Tikla_Kur_ve_Calistir.bat" dosyasına çift tıklayarak
+  masaüstü kısayolu oluşturup uygulamayı anında açabilirsiniz.
+- Sonraki kullanımlarda Masaüstündeki "Fare Wizard" kısayoluna veya
+  klasör içindeki "FareWizard_Baslat.bat" dosyasına çift tıklayın.
+- Derleme ve algoritma doğrulaması için "Derle_EXE.bat" dosyasını çalıştırın.
+
+2. KURUMSAL GÜVENLİK DUVARINA NEDEN TAKILMAZ?
+------------------------------------------------------------------------------
+- Paket içerisinde imzasız ".exe" veya ".dll" dosyası bulunmaz.
+- Doğrudan Windows'un kendi içinde yerleşik, Microsoft dijital imzalı
+  "powershell.exe" ve ".NET Framework 4.8" belleği üzerinde (In-Memory Add-Type)
+  derlenerek çalışır.
+- İsterseniz Visual Studio veya `dotnet build` ile `FareWizard.csproj`
+  üzerinden klasik Windows masaüstü `.exe` dosyası olarak da derleyebilirsiniz.
+
+3. 4 ANA MODÜL / ALT SEKME
+------------------------------------------------------------------------------
+[1. Ücret Çalışma & Analiz Sihirbazı]
+  - Geçmiş yıllar uçuş raporu (PAST) ve ileri tarihli uçuş raporu (FORWARD)
+    yükleme veya açık Excel Pivot Table üzerinden tek tıkla otomatik veri çekme.
+  - Acente grup talep listesi yükleme (Excel/CSV, sürükle-bırak, Ctrl+V veya
+    hızlı manuel teklif girişi).
+  - Gerçek uçak kapasitesi (CAP/CYCLE & Kapasite/Konma), atıl kapasite,
+    perakende ikame (displacement), haftanın günü (DOW), Ramazan/Kurban Bayramı
+    kayma analizi ve hat bazlı Peak koruması ile 1-3 kademeli ücret önerisi.
+  - Semiroute ve Roundtrip özet görünümleri.
+  - 4 sayfalı Excel (.xlsx), etkileşimli tıklanabilir Word (.docx), PDF (.pdf)
+    ve talep Excel'ine otomatik 'Base+YR' doldurma çıktıları.
+
+[2. Grup Ücretleri Havuzu (6=Seri / G=Hac-Umre / Münferit)]
+  - Geçmiş ve ileri tarihli verilen grup ücretlerini parkur, acente, sınıf,
+    mil prorasyonu ve USD vergi düşümü (Base+YR) ile takip etme ve filtreleme.
+  - Excel/CSV veya All Data (`master_all_data.tsv`) içe aktarma.
+
+[3. Vergiler (USD -> Base+YR)]
+  - Parkur ve meydan bazlı USD vergi matrisi yönetimi, Excel/CSV içe aktarma
+    ve toplam ücretten otomatik vergisiz Base+YR hesaplama.
+
+[4. Hat Peak Tarihler & Mil Tablosu]
+  - 2026-2028 kapsamlı meydan/hat Peak takvimi yönetimi ve özel kural ekleme.
+  - AirmilesCalculator tabanlı parkur uçuş mili kataloğu ve çoklu segment
+    mil bazlı prorasyon simülatörü.
+==============================================================================

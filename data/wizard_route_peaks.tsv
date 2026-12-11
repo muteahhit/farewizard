@@ -1,0 +1,617 @@
+﻿ROUTE_OR_AIRPORT	START_DATE	END_DATE	PEAK_NAME	PREMIUM_PCT
+GENEL	27/12/2025	04/01/2026	2026 Yılbaşı & Yeni Yıl Tatili Peak	20
+GENEL	16/01/2026	02/02/2026	2026 MEB Sömestr (Yarıyıl) Tatili Peak	20
+GENEL	14/03/2026	24/03/2026	2026 Ramazan Bayramı & MEB 2. Ara Tatil Birleşik Peak	25
+GENEL	22/04/2026	26/04/2026	2026 23 Nisan Ulusal Egemenlik Köprü Tatili Peak	15
+GENEL	30/04/2026	04/05/2026	2026 1 Mayıs Emek Günü Uzun Hafta Sonu Peak	15
+GENEL	15/05/2026	20/05/2026	2026 19 Mayıs Gençlik ve Spor Bayramı Köprü Peak	15
+GENEL	22/05/2026	02/06/2026	2026 Kurban Bayramı Peak (Arife 26 Mayıs)	25
+GENEL	14/07/2026	19/07/2026	2026 15 Temmuz & Yüksek Yaz Sezonu Peak	15
+GENEL	28/08/2026	01/09/2026	2026 30 Ağustos Zafer Bayramı & Yaz Dönüş Peak	18
+GENEL	28/10/2026	01/11/2026	2026 29 Ekim Cumhuriyet Bayramı Uzun Hafta Sonu Peak	18
+GENEL	13/11/2026	22/11/2026	2026 MEB Kasım (1. Dönem) Ara Tatili Peak	15
+GENEL	26/12/2026	04/01/2027	2027 Yılbaşı & Yeni Yıl Tatili Peak	20
+GENEL	22/01/2027	08/02/2027	2027 MEB Sömestr (Yarıyıl) Tatili Peak	20
+GENEL	04/03/2027	15/03/2027	2027 Ramazan Bayramı Peak (Arife 8 Mart)	25
+GENEL	13/03/2027	21/03/2027	2027 MEB Mart (2. Dönem) Ara Tatili Peak	15
+GENEL	22/04/2027	26/04/2027	2027 23 Nisan Ulusal Egemenlik Uzun Hafta Sonu Peak	15
+GENEL	30/04/2027	03/05/2027	2027 1 Mayıs Hafta Sonu Peak	15
+GENEL	12/05/2027	24/05/2027	2027 Kurban Bayramı & 19 Mayıs Birleşik Peak (Arife 15 Mayıs)	25
+GENEL	14/07/2027	19/07/2027	2027 15 Temmuz Köprü & Yaz Sezonu Peak	15
+GENEL	27/08/2027	31/08/2027	2027 30 Ağustos Zafer Bayramı & Yaz Dönüş Peak	18
+GENEL	28/10/2027	01/11/2027	2027 29 Ekim Cumhuriyet Bayramı Uzun Hafta Sonu Peak	18
+GENEL	12/11/2027	21/11/2027	2027 MEB Kasım (1. Dönem) Ara Tatili Peak	15
+GENEL	25/12/2027	03/01/2028	2028 Yılbaşı & Yeni Yıl Tatili Peak	20
+GENEL	21/01/2028	07/02/2028	2028 MEB Sömestr (Yarıyıl) Tatili Peak	20
+GENEL	22/02/2028	04/03/2028	2028 Ramazan Bayramı Peak (Arife 25 Şubat)	25
+GENEL	08/04/2028	17/04/2028	2028 MEB Nisan (2. Dönem) Ara Tatili Peak	15
+GENEL	21/04/2028	25/04/2028	2028 23 Nisan Ulusal Egemenlik Hafta Sonu Peak	15
+GENEL	30/04/2028	11/05/2028	2028 Kurban Bayramı & 1 Mayıs Birleşik Peak (Arife 4 Mayıs)	25
+GENEL	18/05/2028	22/05/2028	2028 19 Mayıs Gençlik ve Spor Bayramı Uzun Hafta Sonu Peak	15
+GENEL	14/07/2028	17/07/2028	2028 15 Temmuz Hafta Sonu & Yaz Sezonu Peak	15
+GENEL	25/08/2028	03/09/2028	2028 30 Ağustos Zafer Bayramı & Okul Açılış Dönüş Peak	18
+GENEL	27/10/2028	31/10/2028	2028 29 Ekim Cumhuriyet Bayramı Hafta Sonu Peak	18
+GENEL	10/11/2028	19/11/2028	2028 MEB Kasım (1. Dönem) Ara Tatili Peak	15
+GENEL	23/12/2028	03/01/2029	2028-2029 Yılbaşı & Yeni Yıl Tatili Peak	20
+BUD	13/03/2026	16/03/2026	2026 Budapeşte 15 Mart Ulusal Bayram Peak	15
+BUD	22/10/2026	02/11/2026	2026 Budapeşte 23 Ekim Ulusal Bayram & Sonbahar Tatili Peak	15
+BUD	12/03/2027	16/03/2027	2027 Budapeşte 15 Mart Ulusal Bayram Peak	15
+BUD	22/10/2027	02/11/2027	2027 Budapeşte 23 Ekim Cumhuriyet & Sonbahar Peak	15
+BUD	11/03/2028	16/03/2028	2028 Budapeşte 15 Mart Ulusal Bayram Peak	15
+BUD	20/10/2028	02/11/2028	2028 Budapeşte 23 Ekim Ulusal Bayram & Sonbahar Peak	15
+PRG	24/10/2026	01/11/2026	2026 Prag 28 Ekim Çek Bağımsızlık & Sonbahar Tatili Peak	15
+PRG	23/10/2027	31/10/2027	2027 Prag 28 Ekim Çek Bağımsızlık & Sonbahar Tatili Peak	15
+PRG	25/10/2028	01/11/2028	2028 Prag 28 Ekim Çek Bağımsızlık & Sonbahar Tatili Peak	15
+VIE	23/10/2026	02/11/2026	2026 Viyana 26 Ekim Ulusal Bayram & Herbstferien Peak	15
+VIE	22/10/2027	02/11/2027	2027 Viyana 26 Ekim Ulusal Bayram & Herbstferien Peak	15
+VIE	25/10/2028	02/11/2028	2028 Viyana 26 Ekim Ulusal Bayram & Herbstferien Peak	15
+FRA	27/03/2026	12/04/2026	2026 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+MUC	27/03/2026	12/04/2026	2026 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+BER	27/03/2026	12/04/2026	2026 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+DUS	27/03/2026	12/04/2026	2026 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+CGN	27/03/2026	12/04/2026	2026 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+STR	27/03/2026	12/04/2026	2026 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+HAM	27/03/2026	12/04/2026	2026 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+HAJ	27/03/2026	12/04/2026	2026 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+VIE	27/03/2026	12/04/2026	2026 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+ZRH	27/03/2026	12/04/2026	2026 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+GVA	27/03/2026	12/04/2026	2026 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+BSL	27/03/2026	12/04/2026	2026 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+AMS	27/03/2026	12/04/2026	2026 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+RTM	27/03/2026	12/04/2026	2026 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+BRU	27/03/2026	12/04/2026	2026 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+CDG	27/03/2026	12/04/2026	2026 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+LYS	27/03/2026	12/04/2026	2026 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+STN	27/03/2026	12/04/2026	2026 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+CPH	27/03/2026	12/04/2026	2026 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+ARN	27/03/2026	12/04/2026	2026 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+FCO	27/03/2026	12/04/2026	2026 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+BGY	27/03/2026	12/04/2026	2026 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+MAD	27/03/2026	12/04/2026	2026 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+BCN	27/03/2026	12/04/2026	2026 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+BUD	27/03/2026	12/04/2026	2026 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+PRG	27/03/2026	12/04/2026	2026 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+FRA	20/03/2027	05/04/2027	2027 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+MUC	20/03/2027	05/04/2027	2027 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+BER	20/03/2027	05/04/2027	2027 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+DUS	20/03/2027	05/04/2027	2027 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+CGN	20/03/2027	05/04/2027	2027 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+STR	20/03/2027	05/04/2027	2027 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+HAM	20/03/2027	05/04/2027	2027 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+HAJ	20/03/2027	05/04/2027	2027 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+VIE	20/03/2027	05/04/2027	2027 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+ZRH	20/03/2027	05/04/2027	2027 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+GVA	20/03/2027	05/04/2027	2027 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+BSL	20/03/2027	05/04/2027	2027 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+AMS	20/03/2027	05/04/2027	2027 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+RTM	20/03/2027	05/04/2027	2027 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+BRU	20/03/2027	05/04/2027	2027 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+CDG	20/03/2027	05/04/2027	2027 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+LYS	20/03/2027	05/04/2027	2027 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+STN	20/03/2027	05/04/2027	2027 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+CPH	20/03/2027	05/04/2027	2027 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+ARN	20/03/2027	05/04/2027	2027 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+FCO	20/03/2027	05/04/2027	2027 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+BGY	20/03/2027	05/04/2027	2027 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+MAD	20/03/2027	05/04/2027	2027 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+BCN	20/03/2027	05/04/2027	2027 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+BUD	20/03/2027	05/04/2027	2027 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+PRG	20/03/2027	05/04/2027	2027 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+FRA	07/04/2028	23/04/2028	2028 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+MUC	07/04/2028	23/04/2028	2028 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+BER	07/04/2028	23/04/2028	2028 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+DUS	07/04/2028	23/04/2028	2028 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+CGN	07/04/2028	23/04/2028	2028 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+STR	07/04/2028	23/04/2028	2028 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+HAM	07/04/2028	23/04/2028	2028 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+HAJ	07/04/2028	23/04/2028	2028 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+VIE	07/04/2028	23/04/2028	2028 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+ZRH	07/04/2028	23/04/2028	2028 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+GVA	07/04/2028	23/04/2028	2028 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+BSL	07/04/2028	23/04/2028	2028 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+AMS	07/04/2028	23/04/2028	2028 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+RTM	07/04/2028	23/04/2028	2028 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+BRU	07/04/2028	23/04/2028	2028 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+CDG	07/04/2028	23/04/2028	2028 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+LYS	07/04/2028	23/04/2028	2028 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+STN	07/04/2028	23/04/2028	2028 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+CPH	07/04/2028	23/04/2028	2028 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+ARN	07/04/2028	23/04/2028	2028 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+FCO	07/04/2028	23/04/2028	2028 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+BGY	07/04/2028	23/04/2028	2028 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+MAD	07/04/2028	23/04/2028	2028 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+BCN	07/04/2028	23/04/2028	2028 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+BUD	07/04/2028	23/04/2028	2028 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+PRG	07/04/2028	23/04/2028	2028 Avrupa Paskalya (Osterferien / Easter) Tatili Peak	18
+FRA	22/05/2026	06/06/2026	2026 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+MUC	22/05/2026	06/06/2026	2026 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+BER	22/05/2026	06/06/2026	2026 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+DUS	22/05/2026	06/06/2026	2026 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+CGN	22/05/2026	06/06/2026	2026 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+STR	22/05/2026	06/06/2026	2026 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+HAM	22/05/2026	06/06/2026	2026 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+HAJ	22/05/2026	06/06/2026	2026 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+VIE	22/05/2026	06/06/2026	2026 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+ZRH	22/05/2026	06/06/2026	2026 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+GVA	22/05/2026	06/06/2026	2026 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+BSL	22/05/2026	06/06/2026	2026 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+AMS	22/05/2026	06/06/2026	2026 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+RTM	22/05/2026	06/06/2026	2026 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+BRU	22/05/2026	06/06/2026	2026 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+CDG	22/05/2026	06/06/2026	2026 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+LYS	22/05/2026	06/06/2026	2026 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+FRA	14/05/2027	29/05/2027	2027 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+MUC	14/05/2027	29/05/2027	2027 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+BER	14/05/2027	29/05/2027	2027 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+DUS	14/05/2027	29/05/2027	2027 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+CGN	14/05/2027	29/05/2027	2027 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+STR	14/05/2027	29/05/2027	2027 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+HAM	14/05/2027	29/05/2027	2027 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+HAJ	14/05/2027	29/05/2027	2027 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+VIE	14/05/2027	29/05/2027	2027 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+ZRH	14/05/2027	29/05/2027	2027 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+GVA	14/05/2027	29/05/2027	2027 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+BSL	14/05/2027	29/05/2027	2027 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+AMS	14/05/2027	29/05/2027	2027 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+RTM	14/05/2027	29/05/2027	2027 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+BRU	14/05/2027	29/05/2027	2027 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+CDG	14/05/2027	29/05/2027	2027 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+LYS	14/05/2027	29/05/2027	2027 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+FRA	02/06/2028	17/06/2028	2028 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+MUC	02/06/2028	17/06/2028	2028 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+BER	02/06/2028	17/06/2028	2028 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+DUS	02/06/2028	17/06/2028	2028 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+CGN	02/06/2028	17/06/2028	2028 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+STR	02/06/2028	17/06/2028	2028 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+HAM	02/06/2028	17/06/2028	2028 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+HAJ	02/06/2028	17/06/2028	2028 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+VIE	02/06/2028	17/06/2028	2028 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+ZRH	02/06/2028	17/06/2028	2028 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+GVA	02/06/2028	17/06/2028	2028 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+BSL	02/06/2028	17/06/2028	2028 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+AMS	02/06/2028	17/06/2028	2028 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+RTM	02/06/2028	17/06/2028	2028 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+BRU	02/06/2028	17/06/2028	2028 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+CDG	02/06/2028	17/06/2028	2028 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+LYS	02/06/2028	17/06/2028	2028 Avrupa Pfingsten (Pfingstferien / Bahar Tatili) Peak	18
+FRA	26/06/2026	06/09/2026	2026 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+MUC	26/06/2026	06/09/2026	2026 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+BER	26/06/2026	06/09/2026	2026 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+DUS	26/06/2026	06/09/2026	2026 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+CGN	26/06/2026	06/09/2026	2026 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+STR	26/06/2026	06/09/2026	2026 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+HAM	26/06/2026	06/09/2026	2026 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+HAJ	26/06/2026	06/09/2026	2026 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+VIE	26/06/2026	06/09/2026	2026 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+ZRH	26/06/2026	06/09/2026	2026 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+GVA	26/06/2026	06/09/2026	2026 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+BSL	26/06/2026	06/09/2026	2026 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+AMS	26/06/2026	06/09/2026	2026 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+RTM	26/06/2026	06/09/2026	2026 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+BRU	26/06/2026	06/09/2026	2026 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+CDG	26/06/2026	06/09/2026	2026 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+LYS	26/06/2026	06/09/2026	2026 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+STN	26/06/2026	06/09/2026	2026 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+CPH	26/06/2026	06/09/2026	2026 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+ARN	26/06/2026	06/09/2026	2026 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+FCO	26/06/2026	06/09/2026	2026 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+BGY	26/06/2026	06/09/2026	2026 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+MAD	26/06/2026	06/09/2026	2026 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+BCN	26/06/2026	06/09/2026	2026 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+BUD	26/06/2026	06/09/2026	2026 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+PRG	26/06/2026	06/09/2026	2026 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+FRA	25/06/2027	05/09/2027	2027 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+MUC	25/06/2027	05/09/2027	2027 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+BER	25/06/2027	05/09/2027	2027 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+DUS	25/06/2027	05/09/2027	2027 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+CGN	25/06/2027	05/09/2027	2027 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+STR	25/06/2027	05/09/2027	2027 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+HAM	25/06/2027	05/09/2027	2027 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+HAJ	25/06/2027	05/09/2027	2027 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+VIE	25/06/2027	05/09/2027	2027 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+ZRH	25/06/2027	05/09/2027	2027 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+GVA	25/06/2027	05/09/2027	2027 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+BSL	25/06/2027	05/09/2027	2027 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+AMS	25/06/2027	05/09/2027	2027 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+RTM	25/06/2027	05/09/2027	2027 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+BRU	25/06/2027	05/09/2027	2027 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+CDG	25/06/2027	05/09/2027	2027 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+LYS	25/06/2027	05/09/2027	2027 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+STN	25/06/2027	05/09/2027	2027 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+CPH	25/06/2027	05/09/2027	2027 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+ARN	25/06/2027	05/09/2027	2027 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+FCO	25/06/2027	05/09/2027	2027 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+BGY	25/06/2027	05/09/2027	2027 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+MAD	25/06/2027	05/09/2027	2027 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+BCN	25/06/2027	05/09/2027	2027 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+BUD	25/06/2027	05/09/2027	2027 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+PRG	25/06/2027	05/09/2027	2027 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+FRA	23/06/2028	03/09/2028	2028 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+MUC	23/06/2028	03/09/2028	2028 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+BER	23/06/2028	03/09/2028	2028 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+DUS	23/06/2028	03/09/2028	2028 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+CGN	23/06/2028	03/09/2028	2028 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+STR	23/06/2028	03/09/2028	2028 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+HAM	23/06/2028	03/09/2028	2028 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+HAJ	23/06/2028	03/09/2028	2028 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+VIE	23/06/2028	03/09/2028	2028 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+ZRH	23/06/2028	03/09/2028	2028 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+GVA	23/06/2028	03/09/2028	2028 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+BSL	23/06/2028	03/09/2028	2028 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+AMS	23/06/2028	03/09/2028	2028 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+RTM	23/06/2028	03/09/2028	2028 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+BRU	23/06/2028	03/09/2028	2028 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+CDG	23/06/2028	03/09/2028	2028 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+LYS	23/06/2028	03/09/2028	2028 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+STN	23/06/2028	03/09/2028	2028 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+CPH	23/06/2028	03/09/2028	2028 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+ARN	23/06/2028	03/09/2028	2028 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+FCO	23/06/2028	03/09/2028	2028 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+BGY	23/06/2028	03/09/2028	2028 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+MAD	23/06/2028	03/09/2028	2028 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+BCN	23/06/2028	03/09/2028	2028 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+BUD	23/06/2028	03/09/2028	2028 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+PRG	23/06/2028	03/09/2028	2028 Avrupa Okul Tatili & Gurbetçi Yaz Sezonu Peak	22
+FRA	10/10/2026	01/11/2026	2026 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+MUC	10/10/2026	01/11/2026	2026 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+BER	10/10/2026	01/11/2026	2026 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+DUS	10/10/2026	01/11/2026	2026 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+CGN	10/10/2026	01/11/2026	2026 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+STR	10/10/2026	01/11/2026	2026 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+HAM	10/10/2026	01/11/2026	2026 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+HAJ	10/10/2026	01/11/2026	2026 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+VIE	10/10/2026	01/11/2026	2026 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+ZRH	10/10/2026	01/11/2026	2026 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+GVA	10/10/2026	01/11/2026	2026 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+BSL	10/10/2026	01/11/2026	2026 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+AMS	10/10/2026	01/11/2026	2026 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+RTM	10/10/2026	01/11/2026	2026 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+BRU	10/10/2026	01/11/2026	2026 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+CDG	10/10/2026	01/11/2026	2026 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+LYS	10/10/2026	01/11/2026	2026 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+FRA	09/10/2027	01/11/2027	2027 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+MUC	09/10/2027	01/11/2027	2027 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+BER	09/10/2027	01/11/2027	2027 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+DUS	09/10/2027	01/11/2027	2027 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+CGN	09/10/2027	01/11/2027	2027 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+STR	09/10/2027	01/11/2027	2027 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+HAM	09/10/2027	01/11/2027	2027 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+HAJ	09/10/2027	01/11/2027	2027 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+VIE	09/10/2027	01/11/2027	2027 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+ZRH	09/10/2027	01/11/2027	2027 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+GVA	09/10/2027	01/11/2027	2027 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+BSL	09/10/2027	01/11/2027	2027 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+AMS	09/10/2027	01/11/2027	2027 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+RTM	09/10/2027	01/11/2027	2027 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+BRU	09/10/2027	01/11/2027	2027 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+CDG	09/10/2027	01/11/2027	2027 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+LYS	09/10/2027	01/11/2027	2027 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+FRA	14/10/2028	02/11/2028	2028 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+MUC	14/10/2028	02/11/2028	2028 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+BER	14/10/2028	02/11/2028	2028 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+DUS	14/10/2028	02/11/2028	2028 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+CGN	14/10/2028	02/11/2028	2028 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+STR	14/10/2028	02/11/2028	2028 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+HAM	14/10/2028	02/11/2028	2028 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+HAJ	14/10/2028	02/11/2028	2028 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+VIE	14/10/2028	02/11/2028	2028 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+ZRH	14/10/2028	02/11/2028	2028 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+GVA	14/10/2028	02/11/2028	2028 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+BSL	14/10/2028	02/11/2028	2028 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+AMS	14/10/2028	02/11/2028	2028 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+RTM	14/10/2028	02/11/2028	2028 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+BRU	14/10/2028	02/11/2028	2028 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+CDG	14/10/2028	02/11/2028	2028 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+LYS	14/10/2028	02/11/2028	2028 Avrupa Sonbahar Okul Tatili (Herbstferien) Peak	15
+FRA	18/12/2026	05/01/2027	2026-2027 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+MUC	18/12/2026	05/01/2027	2026-2027 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+BER	18/12/2026	05/01/2027	2026-2027 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+DUS	18/12/2026	05/01/2027	2026-2027 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+CGN	18/12/2026	05/01/2027	2026-2027 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+STR	18/12/2026	05/01/2027	2026-2027 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+HAM	18/12/2026	05/01/2027	2026-2027 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+HAJ	18/12/2026	05/01/2027	2026-2027 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+VIE	18/12/2026	05/01/2027	2026-2027 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+ZRH	18/12/2026	05/01/2027	2026-2027 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+GVA	18/12/2026	05/01/2027	2026-2027 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+BSL	18/12/2026	05/01/2027	2026-2027 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+AMS	18/12/2026	05/01/2027	2026-2027 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+RTM	18/12/2026	05/01/2027	2026-2027 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+BRU	18/12/2026	05/01/2027	2026-2027 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+CDG	18/12/2026	05/01/2027	2026-2027 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+LYS	18/12/2026	05/01/2027	2026-2027 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+STN	18/12/2026	05/01/2027	2026-2027 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+CPH	18/12/2026	05/01/2027	2026-2027 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+ARN	18/12/2026	05/01/2027	2026-2027 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+FCO	18/12/2026	05/01/2027	2026-2027 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+BGY	18/12/2026	05/01/2027	2026-2027 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+MAD	18/12/2026	05/01/2027	2026-2027 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+BCN	18/12/2026	05/01/2027	2026-2027 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+BUD	18/12/2026	05/01/2027	2026-2027 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+PRG	18/12/2026	05/01/2027	2026-2027 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+FRA	18/12/2027	05/01/2028	2027-2028 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+MUC	18/12/2027	05/01/2028	2027-2028 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+BER	18/12/2027	05/01/2028	2027-2028 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+DUS	18/12/2027	05/01/2028	2027-2028 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+CGN	18/12/2027	05/01/2028	2027-2028 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+STR	18/12/2027	05/01/2028	2027-2028 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+HAM	18/12/2027	05/01/2028	2027-2028 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+HAJ	18/12/2027	05/01/2028	2027-2028 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+VIE	18/12/2027	05/01/2028	2027-2028 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+ZRH	18/12/2027	05/01/2028	2027-2028 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+GVA	18/12/2027	05/01/2028	2027-2028 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+BSL	18/12/2027	05/01/2028	2027-2028 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+AMS	18/12/2027	05/01/2028	2027-2028 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+RTM	18/12/2027	05/01/2028	2027-2028 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+BRU	18/12/2027	05/01/2028	2027-2028 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+CDG	18/12/2027	05/01/2028	2027-2028 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+LYS	18/12/2027	05/01/2028	2027-2028 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+STN	18/12/2027	05/01/2028	2027-2028 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+CPH	18/12/2027	05/01/2028	2027-2028 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+ARN	18/12/2027	05/01/2028	2027-2028 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+FCO	18/12/2027	05/01/2028	2027-2028 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+BGY	18/12/2027	05/01/2028	2027-2028 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+MAD	18/12/2027	05/01/2028	2027-2028 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+BCN	18/12/2027	05/01/2028	2027-2028 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+BUD	18/12/2027	05/01/2028	2027-2028 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+PRG	18/12/2027	05/01/2028	2027-2028 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+FRA	16/12/2028	05/01/2029	2028-2029 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+MUC	16/12/2028	05/01/2029	2028-2029 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+BER	16/12/2028	05/01/2029	2028-2029 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+DUS	16/12/2028	05/01/2029	2028-2029 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+CGN	16/12/2028	05/01/2029	2028-2029 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+STR	16/12/2028	05/01/2029	2028-2029 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+HAM	16/12/2028	05/01/2029	2028-2029 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+HAJ	16/12/2028	05/01/2029	2028-2029 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+VIE	16/12/2028	05/01/2029	2028-2029 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+ZRH	16/12/2028	05/01/2029	2028-2029 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+GVA	16/12/2028	05/01/2029	2028-2029 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+BSL	16/12/2028	05/01/2029	2028-2029 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+AMS	16/12/2028	05/01/2029	2028-2029 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+RTM	16/12/2028	05/01/2029	2028-2029 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+BRU	16/12/2028	05/01/2029	2028-2029 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+CDG	16/12/2028	05/01/2029	2028-2029 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+LYS	16/12/2028	05/01/2029	2028-2029 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+STN	16/12/2028	05/01/2029	2028-2029 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+CPH	16/12/2028	05/01/2029	2028-2029 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+ARN	16/12/2028	05/01/2029	2028-2029 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+FCO	16/12/2028	05/01/2029	2028-2029 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+BGY	16/12/2028	05/01/2029	2028-2029 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+MAD	16/12/2028	05/01/2029	2028-2029 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+BCN	16/12/2028	05/01/2029	2028-2029 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+BUD	16/12/2028	05/01/2029	2028-2029 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+PRG	16/12/2028	05/01/2029	2028-2029 Avrupa Noel Pazarları (Christmas) & Yılbaşı Peak	20
+MUC	19/09/2026	04/10/2026	2026 Münih Oktoberfest & Alman Birliği Günü Peak	20
+MUC	18/09/2027	03/10/2027	2027 Münih Oktoberfest & Alman Birliği Günü Peak	20
+MUC	16/09/2028	03/10/2028	2028 Münih Oktoberfest & Alman Birliği Günü Peak	20
+SJJ	09/04/2026	15/04/2026	2026 Balkanlar Ortodoks Paskalyası & Bahar Peak	15
+TZL	09/04/2026	15/04/2026	2026 Balkanlar Ortodoks Paskalyası & Bahar Peak	15
+OMO	09/04/2026	15/04/2026	2026 Balkanlar Ortodoks Paskalyası & Bahar Peak	15
+SKP	09/04/2026	15/04/2026	2026 Balkanlar Ortodoks Paskalyası & Bahar Peak	15
+PRN	09/04/2026	15/04/2026	2026 Balkanlar Ortodoks Paskalyası & Bahar Peak	15
+TIA	09/04/2026	15/04/2026	2026 Balkanlar Ortodoks Paskalyası & Bahar Peak	15
+BEG	09/04/2026	15/04/2026	2026 Balkanlar Ortodoks Paskalyası & Bahar Peak	15
+OTP	09/04/2026	15/04/2026	2026 Balkanlar Ortodoks Paskalyası & Bahar Peak	15
+IAS	09/04/2026	15/04/2026	2026 Balkanlar Ortodoks Paskalyası & Bahar Peak	15
+RMO	09/04/2026	15/04/2026	2026 Balkanlar Ortodoks Paskalyası & Bahar Peak	15
+SJJ	29/04/2027	05/05/2027	2027 Balkanlar Ortodoks Paskalyası & 1 Mayıs Peak	15
+TZL	29/04/2027	05/05/2027	2027 Balkanlar Ortodoks Paskalyası & 1 Mayıs Peak	15
+OMO	29/04/2027	05/05/2027	2027 Balkanlar Ortodoks Paskalyası & 1 Mayıs Peak	15
+SKP	29/04/2027	05/05/2027	2027 Balkanlar Ortodoks Paskalyası & 1 Mayıs Peak	15
+PRN	29/04/2027	05/05/2027	2027 Balkanlar Ortodoks Paskalyası & 1 Mayıs Peak	15
+TIA	29/04/2027	05/05/2027	2027 Balkanlar Ortodoks Paskalyası & 1 Mayıs Peak	15
+BEG	29/04/2027	05/05/2027	2027 Balkanlar Ortodoks Paskalyası & 1 Mayıs Peak	15
+OTP	29/04/2027	05/05/2027	2027 Balkanlar Ortodoks Paskalyası & 1 Mayıs Peak	15
+IAS	29/04/2027	05/05/2027	2027 Balkanlar Ortodoks Paskalyası & 1 Mayıs Peak	15
+RMO	29/04/2027	05/05/2027	2027 Balkanlar Ortodoks Paskalyası & 1 Mayıs Peak	15
+SJJ	13/04/2028	19/04/2028	2028 Balkanlar Paskalya & Bahar Tatili Peak	15
+TZL	13/04/2028	19/04/2028	2028 Balkanlar Paskalya & Bahar Tatili Peak	15
+OMO	13/04/2028	19/04/2028	2028 Balkanlar Paskalya & Bahar Tatili Peak	15
+SKP	13/04/2028	19/04/2028	2028 Balkanlar Paskalya & Bahar Tatili Peak	15
+PRN	13/04/2028	19/04/2028	2028 Balkanlar Paskalya & Bahar Tatili Peak	15
+TIA	13/04/2028	19/04/2028	2028 Balkanlar Paskalya & Bahar Tatili Peak	15
+BEG	13/04/2028	19/04/2028	2028 Balkanlar Paskalya & Bahar Tatili Peak	15
+OTP	13/04/2028	19/04/2028	2028 Balkanlar Paskalya & Bahar Tatili Peak	15
+IAS	13/04/2028	19/04/2028	2028 Balkanlar Paskalya & Bahar Tatili Peak	15
+RMO	13/04/2028	19/04/2028	2028 Balkanlar Paskalya & Bahar Tatili Peak	15
+SJJ	19/06/2026	06/09/2026	2026 Balkanlar Yaz Turizm & Diaspora Peak	18
+TZL	19/06/2026	06/09/2026	2026 Balkanlar Yaz Turizm & Diaspora Peak	18
+OMO	19/06/2026	06/09/2026	2026 Balkanlar Yaz Turizm & Diaspora Peak	18
+SKP	19/06/2026	06/09/2026	2026 Balkanlar Yaz Turizm & Diaspora Peak	18
+PRN	19/06/2026	06/09/2026	2026 Balkanlar Yaz Turizm & Diaspora Peak	18
+TIA	19/06/2026	06/09/2026	2026 Balkanlar Yaz Turizm & Diaspora Peak	18
+BEG	19/06/2026	06/09/2026	2026 Balkanlar Yaz Turizm & Diaspora Peak	18
+OTP	19/06/2026	06/09/2026	2026 Balkanlar Yaz Turizm & Diaspora Peak	18
+IAS	19/06/2026	06/09/2026	2026 Balkanlar Yaz Turizm & Diaspora Peak	18
+RMO	19/06/2026	06/09/2026	2026 Balkanlar Yaz Turizm & Diaspora Peak	18
+SJJ	18/06/2027	05/09/2027	2027 Balkanlar Yaz Turizm & Diaspora Peak	18
+TZL	18/06/2027	05/09/2027	2027 Balkanlar Yaz Turizm & Diaspora Peak	18
+OMO	18/06/2027	05/09/2027	2027 Balkanlar Yaz Turizm & Diaspora Peak	18
+SKP	18/06/2027	05/09/2027	2027 Balkanlar Yaz Turizm & Diaspora Peak	18
+PRN	18/06/2027	05/09/2027	2027 Balkanlar Yaz Turizm & Diaspora Peak	18
+TIA	18/06/2027	05/09/2027	2027 Balkanlar Yaz Turizm & Diaspora Peak	18
+BEG	18/06/2027	05/09/2027	2027 Balkanlar Yaz Turizm & Diaspora Peak	18
+OTP	18/06/2027	05/09/2027	2027 Balkanlar Yaz Turizm & Diaspora Peak	18
+IAS	18/06/2027	05/09/2027	2027 Balkanlar Yaz Turizm & Diaspora Peak	18
+RMO	18/06/2027	05/09/2027	2027 Balkanlar Yaz Turizm & Diaspora Peak	18
+SJJ	16/06/2028	03/09/2028	2028 Balkanlar Yaz Turizm & Diaspora Peak	18
+TZL	16/06/2028	03/09/2028	2028 Balkanlar Yaz Turizm & Diaspora Peak	18
+OMO	16/06/2028	03/09/2028	2028 Balkanlar Yaz Turizm & Diaspora Peak	18
+SKP	16/06/2028	03/09/2028	2028 Balkanlar Yaz Turizm & Diaspora Peak	18
+PRN	16/06/2028	03/09/2028	2028 Balkanlar Yaz Turizm & Diaspora Peak	18
+TIA	16/06/2028	03/09/2028	2028 Balkanlar Yaz Turizm & Diaspora Peak	18
+BEG	16/06/2028	03/09/2028	2028 Balkanlar Yaz Turizm & Diaspora Peak	18
+OTP	16/06/2028	03/09/2028	2028 Balkanlar Yaz Turizm & Diaspora Peak	18
+IAS	16/06/2028	03/09/2028	2028 Balkanlar Yaz Turizm & Diaspora Peak	18
+RMO	16/06/2028	03/09/2028	2028 Balkanlar Yaz Turizm & Diaspora Peak	18
+GYD	18/03/2026	30/03/2026	2026 Nevruz (Novruz) Bayramı Resmi Tatil Peak	25
+GNJ	18/03/2026	30/03/2026	2026 Nevruz (Novruz) Bayramı Resmi Tatil Peak	25
+NAJ	18/03/2026	30/03/2026	2026 Nevruz (Novruz) Bayramı Resmi Tatil Peak	25
+TAS	18/03/2026	30/03/2026	2026 Nevruz (Novruz) Bayramı Resmi Tatil Peak	25
+ALA	18/03/2026	30/03/2026	2026 Nevruz (Novruz) Bayramı Resmi Tatil Peak	25
+NQZ	18/03/2026	30/03/2026	2026 Nevruz (Novruz) Bayramı Resmi Tatil Peak	25
+BSZ	18/03/2026	30/03/2026	2026 Nevruz (Novruz) Bayramı Resmi Tatil Peak	25
+FRU	18/03/2026	30/03/2026	2026 Nevruz (Novruz) Bayramı Resmi Tatil Peak	25
+IKA	18/03/2026	30/03/2026	2026 Nevruz (Novruz) Bayramı Resmi Tatil Peak	25
+OMH	18/03/2026	30/03/2026	2026 Nevruz (Novruz) Bayramı Resmi Tatil Peak	25
+TBS	18/03/2026	30/03/2026	2026 Nevruz (Novruz) Bayramı Resmi Tatil Peak	25
+GYD	18/03/2027	29/03/2027	2027 Nevruz (Novruz) Bayramı Resmi Tatil Peak	25
+GNJ	18/03/2027	29/03/2027	2027 Nevruz (Novruz) Bayramı Resmi Tatil Peak	25
+NAJ	18/03/2027	29/03/2027	2027 Nevruz (Novruz) Bayramı Resmi Tatil Peak	25
+TAS	18/03/2027	29/03/2027	2027 Nevruz (Novruz) Bayramı Resmi Tatil Peak	25
+ALA	18/03/2027	29/03/2027	2027 Nevruz (Novruz) Bayramı Resmi Tatil Peak	25
+NQZ	18/03/2027	29/03/2027	2027 Nevruz (Novruz) Bayramı Resmi Tatil Peak	25
+BSZ	18/03/2027	29/03/2027	2027 Nevruz (Novruz) Bayramı Resmi Tatil Peak	25
+FRU	18/03/2027	29/03/2027	2027 Nevruz (Novruz) Bayramı Resmi Tatil Peak	25
+IKA	18/03/2027	29/03/2027	2027 Nevruz (Novruz) Bayramı Resmi Tatil Peak	25
+OMH	18/03/2027	29/03/2027	2027 Nevruz (Novruz) Bayramı Resmi Tatil Peak	25
+TBS	18/03/2027	29/03/2027	2027 Nevruz (Novruz) Bayramı Resmi Tatil Peak	25
+GYD	18/03/2028	29/03/2028	2028 Nevruz (Novruz) Bayramı Resmi Tatil Peak	25
+GNJ	18/03/2028	29/03/2028	2028 Nevruz (Novruz) Bayramı Resmi Tatil Peak	25
+NAJ	18/03/2028	29/03/2028	2028 Nevruz (Novruz) Bayramı Resmi Tatil Peak	25
+TAS	18/03/2028	29/03/2028	2028 Nevruz (Novruz) Bayramı Resmi Tatil Peak	25
+ALA	18/03/2028	29/03/2028	2028 Nevruz (Novruz) Bayramı Resmi Tatil Peak	25
+NQZ	18/03/2028	29/03/2028	2028 Nevruz (Novruz) Bayramı Resmi Tatil Peak	25
+BSZ	18/03/2028	29/03/2028	2028 Nevruz (Novruz) Bayramı Resmi Tatil Peak	25
+FRU	18/03/2028	29/03/2028	2028 Nevruz (Novruz) Bayramı Resmi Tatil Peak	25
+IKA	18/03/2028	29/03/2028	2028 Nevruz (Novruz) Bayramı Resmi Tatil Peak	25
+OMH	18/03/2028	29/03/2028	2028 Nevruz (Novruz) Bayramı Resmi Tatil Peak	25
+TBS	18/03/2028	29/03/2028	2028 Nevruz (Novruz) Bayramı Resmi Tatil Peak	25
+GYD	06/11/2026	11/11/2026	2026 Azerbaycan Zafer Günü (8 Kasım) & Bayrak Günü Peak	18
+GNJ	06/11/2026	11/11/2026	2026 Azerbaycan Zafer Günü (8 Kasım) & Bayrak Günü Peak	18
+NAJ	06/11/2026	11/11/2026	2026 Azerbaycan Zafer Günü (8 Kasım) & Bayrak Günü Peak	18
+GYD	05/11/2027	10/11/2027	2027 Azerbaycan Zafer Günü (8 Kasım) & Bayrak Günü Peak	18
+GNJ	05/11/2027	10/11/2027	2027 Azerbaycan Zafer Günü (8 Kasım) & Bayrak Günü Peak	18
+NAJ	05/11/2027	10/11/2027	2027 Azerbaycan Zafer Günü (8 Kasım) & Bayrak Günü Peak	18
+GYD	04/11/2028	10/11/2028	2028 Azerbaycan Zafer Günü (8 Kasım) & Bayrak Günü Peak	18
+GNJ	04/11/2028	10/11/2028	2028 Azerbaycan Zafer Günü (8 Kasım) & Bayrak Günü Peak	18
+NAJ	04/11/2028	10/11/2028	2028 Azerbaycan Zafer Günü (8 Kasım) & Bayrak Günü Peak	18
+VKO	27/12/2025	11/01/2026	2026 Rusya Yeni Yıl & Ortodoks Noel Resmi Tatili Peak	22
+LED	27/12/2025	11/01/2026	2026 Rusya Yeni Yıl & Ortodoks Noel Resmi Tatili Peak	22
+VKO	29/04/2026	11/05/2026	2026 Rusya Mayıs Tatilleri (1 Mayıs & 9 Mayıs Zafer Günü) Peak	20
+LED	29/04/2026	11/05/2026	2026 Rusya Mayıs Tatilleri (1 Mayıs & 9 Mayıs Zafer Günü) Peak	20
+VKO	11/06/2026	15/06/2026	2026 Rusya Günü (12 Haziran) & Beyaz Geceler Peak	18
+LED	11/06/2026	15/06/2026	2026 Rusya Günü (12 Haziran) & Beyaz Geceler Peak	18
+VKO	26/12/2026	10/01/2027	2027 Rusya Yeni Yıl & Ortodoks Noel Resmi Tatili Peak	22
+LED	26/12/2026	10/01/2027	2027 Rusya Yeni Yıl & Ortodoks Noel Resmi Tatili Peak	22
+VKO	30/04/2027	11/05/2027	2027 Rusya Mayıs Tatilleri (1 Mayıs & 9 Mayıs Zafer Günü) Peak	20
+LED	30/04/2027	11/05/2027	2027 Rusya Mayıs Tatilleri (1 Mayıs & 9 Mayıs Zafer Günü) Peak	20
+VKO	10/06/2027	14/06/2027	2027 Rusya Günü (12 Haziran) & Beyaz Geceler Peak	18
+LED	10/06/2027	14/06/2027	2027 Rusya Günü (12 Haziran) & Beyaz Geceler Peak	18
+VKO	25/12/2027	10/01/2028	2028 Rusya Yeni Yıl & Ortodoks Noel Resmi Tatili Peak	22
+LED	25/12/2027	10/01/2028	2028 Rusya Yeni Yıl & Ortodoks Noel Resmi Tatili Peak	22
+VKO	28/04/2028	10/05/2028	2028 Rusya Mayıs Tatilleri (1 Mayıs & 9 Mayıs Zafer Günü) Peak	20
+LED	28/04/2028	10/05/2028	2028 Rusya Mayıs Tatilleri (1 Mayıs & 9 Mayıs Zafer Günü) Peak	20
+VKO	09/06/2028	13/06/2028	2028 Rusya Günü (12 Haziran) & Beyaz Geceler Peak	18
+LED	09/06/2028	13/06/2028	2028 Rusya Günü (12 Haziran) & Beyaz Geceler Peak	18
+JED	05/03/2026	24/03/2026	2026 Ramazan Son 10 Gün (Kadir Gecesi) & Bayram Umresi Peak	25
+MED	05/03/2026	24/03/2026	2026 Ramazan Son 10 Gün (Kadir Gecesi) & Bayram Umresi Peak	25
+RUH	05/03/2026	24/03/2026	2026 Ramazan Son 10 Gün (Kadir Gecesi) & Bayram Umresi Peak	25
+DMM	05/03/2026	24/03/2026	2026 Ramazan Son 10 Gün (Kadir Gecesi) & Bayram Umresi Peak	25
+JED	10/05/2026	10/06/2026	2026 Hac (Hajj) & Kurban Bayramı Kutsal Topraklar Peak	28
+MED	10/05/2026	10/06/2026	2026 Hac (Hajj) & Kurban Bayramı Kutsal Topraklar Peak	28
+RUH	10/05/2026	10/06/2026	2026 Hac (Hajj) & Kurban Bayramı Kutsal Topraklar Peak	28
+DMM	10/05/2026	10/06/2026	2026 Hac (Hajj) & Kurban Bayramı Kutsal Topraklar Peak	28
+JED	18/09/2026	26/09/2026	2026 Suudi Arabistan Milli Günü (23 Eylül) Tatili Peak	18
+MED	18/09/2026	26/09/2026	2026 Suudi Arabistan Milli Günü (23 Eylül) Tatili Peak	18
+RUH	18/09/2026	26/09/2026	2026 Suudi Arabistan Milli Günü (23 Eylül) Tatili Peak	18
+DMM	18/09/2026	26/09/2026	2026 Suudi Arabistan Milli Günü (23 Eylül) Tatili Peak	18
+JED	24/02/2027	14/03/2027	2027 Ramazan Son 10 Gün (Kadir Gecesi) & Bayram Umresi Peak	25
+MED	24/02/2027	14/03/2027	2027 Ramazan Son 10 Gün (Kadir Gecesi) & Bayram Umresi Peak	25
+RUH	24/02/2027	14/03/2027	2027 Ramazan Son 10 Gün (Kadir Gecesi) & Bayram Umresi Peak	25
+DMM	24/02/2027	14/03/2027	2027 Ramazan Son 10 Gün (Kadir Gecesi) & Bayram Umresi Peak	25
+JED	01/05/2027	30/05/2027	2027 Hac (Hajj) & Kurban Bayramı Kutsal Topraklar Peak	28
+MED	01/05/2027	30/05/2027	2027 Hac (Hajj) & Kurban Bayramı Kutsal Topraklar Peak	28
+RUH	01/05/2027	30/05/2027	2027 Hac (Hajj) & Kurban Bayramı Kutsal Topraklar Peak	28
+DMM	01/05/2027	30/05/2027	2027 Hac (Hajj) & Kurban Bayramı Kutsal Topraklar Peak	28
+JED	18/09/2027	26/09/2027	2027 Suudi Arabistan Milli Günü (23 Eylül) Tatili Peak	18
+MED	18/09/2027	26/09/2027	2027 Suudi Arabistan Milli Günü (23 Eylül) Tatili Peak	18
+RUH	18/09/2027	26/09/2027	2027 Suudi Arabistan Milli Günü (23 Eylül) Tatili Peak	18
+DMM	18/09/2027	26/09/2027	2027 Suudi Arabistan Milli Günü (23 Eylül) Tatili Peak	18
+JED	13/02/2028	02/03/2028	2028 Ramazan Son 10 Gün (Kadir Gecesi) & Bayram Umresi Peak	25
+MED	13/02/2028	02/03/2028	2028 Ramazan Son 10 Gün (Kadir Gecesi) & Bayram Umresi Peak	25
+RUH	13/02/2028	02/03/2028	2028 Ramazan Son 10 Gün (Kadir Gecesi) & Bayram Umresi Peak	25
+DMM	13/02/2028	02/03/2028	2028 Ramazan Son 10 Gün (Kadir Gecesi) & Bayram Umresi Peak	25
+JED	20/04/2028	18/05/2028	2028 Hac (Hajj) & Kurban Bayramı Kutsal Topraklar Peak	28
+MED	20/04/2028	18/05/2028	2028 Hac (Hajj) & Kurban Bayramı Kutsal Topraklar Peak	28
+RUH	20/04/2028	18/05/2028	2028 Hac (Hajj) & Kurban Bayramı Kutsal Topraklar Peak	28
+DMM	20/04/2028	18/05/2028	2028 Hac (Hajj) & Kurban Bayramı Kutsal Topraklar Peak	28
+JED	20/09/2028	26/09/2028	2028 Suudi Arabistan Milli Günü (23 Eylül) Tatili Peak	18
+MED	20/09/2028	26/09/2028	2028 Suudi Arabistan Milli Günü (23 Eylül) Tatili Peak	18
+RUH	20/09/2028	26/09/2028	2028 Suudi Arabistan Milli Günü (23 Eylül) Tatili Peak	18
+DMM	20/09/2028	26/09/2028	2028 Suudi Arabistan Milli Günü (23 Eylül) Tatili Peak	18
+DXB	16/01/2026	08/02/2026	2026 Körfez & Kızıldeniz Kış Güneşi / Sömestr Peak	18
+SHJ	16/01/2026	08/02/2026	2026 Körfez & Kızıldeniz Kış Güneşi / Sömestr Peak	18
+KWI	16/01/2026	08/02/2026	2026 Körfez & Kızıldeniz Kış Güneşi / Sömestr Peak	18
+BAH	16/01/2026	08/02/2026	2026 Körfez & Kızıldeniz Kış Güneşi / Sömestr Peak	18
+SSH	16/01/2026	08/02/2026	2026 Körfez & Kızıldeniz Kış Güneşi / Sömestr Peak	18
+HRG	16/01/2026	08/02/2026	2026 Körfez & Kızıldeniz Kış Güneşi / Sömestr Peak	18
+CAI	16/01/2026	08/02/2026	2026 Körfez & Kızıldeniz Kış Güneşi / Sömestr Peak	18
+ALY	16/01/2026	08/02/2026	2026 Körfez & Kızıldeniz Kış Güneşi / Sömestr Peak	18
+DXB	28/11/2026	06/12/2026	2026 BAE Milli Günü (Eid Al Etihad) & Kış Sezonu Peak	18
+SHJ	28/11/2026	06/12/2026	2026 BAE Milli Günü (Eid Al Etihad) & Kış Sezonu Peak	18
+KWI	28/11/2026	06/12/2026	2026 BAE Milli Günü (Eid Al Etihad) & Kış Sezonu Peak	18
+BAH	28/11/2026	06/12/2026	2026 BAE Milli Günü (Eid Al Etihad) & Kış Sezonu Peak	18
+SSH	28/11/2026	06/12/2026	2026 BAE Milli Günü (Eid Al Etihad) & Kış Sezonu Peak	18
+HRG	28/11/2026	06/12/2026	2026 BAE Milli Günü (Eid Al Etihad) & Kış Sezonu Peak	18
+CAI	28/11/2026	06/12/2026	2026 BAE Milli Günü (Eid Al Etihad) & Kış Sezonu Peak	18
+ALY	28/11/2026	06/12/2026	2026 BAE Milli Günü (Eid Al Etihad) & Kış Sezonu Peak	18
+DXB	22/01/2027	14/02/2027	2027 Körfez & Kızıldeniz Kış Güneşi / Sömestr Peak	18
+SHJ	22/01/2027	14/02/2027	2027 Körfez & Kızıldeniz Kış Güneşi / Sömestr Peak	18
+KWI	22/01/2027	14/02/2027	2027 Körfez & Kızıldeniz Kış Güneşi / Sömestr Peak	18
+BAH	22/01/2027	14/02/2027	2027 Körfez & Kızıldeniz Kış Güneşi / Sömestr Peak	18
+SSH	22/01/2027	14/02/2027	2027 Körfez & Kızıldeniz Kış Güneşi / Sömestr Peak	18
+HRG	22/01/2027	14/02/2027	2027 Körfez & Kızıldeniz Kış Güneşi / Sömestr Peak	18
+CAI	22/01/2027	14/02/2027	2027 Körfez & Kızıldeniz Kış Güneşi / Sömestr Peak	18
+ALY	22/01/2027	14/02/2027	2027 Körfez & Kızıldeniz Kış Güneşi / Sömestr Peak	18
+DXB	27/11/2027	05/12/2027	2027 BAE Milli Günü (Eid Al Etihad) & Kış Sezonu Peak	18
+SHJ	27/11/2027	05/12/2027	2027 BAE Milli Günü (Eid Al Etihad) & Kış Sezonu Peak	18
+KWI	27/11/2027	05/12/2027	2027 BAE Milli Günü (Eid Al Etihad) & Kış Sezonu Peak	18
+BAH	27/11/2027	05/12/2027	2027 BAE Milli Günü (Eid Al Etihad) & Kış Sezonu Peak	18
+SSH	27/11/2027	05/12/2027	2027 BAE Milli Günü (Eid Al Etihad) & Kış Sezonu Peak	18
+HRG	27/11/2027	05/12/2027	2027 BAE Milli Günü (Eid Al Etihad) & Kış Sezonu Peak	18
+CAI	27/11/2027	05/12/2027	2027 BAE Milli Günü (Eid Al Etihad) & Kış Sezonu Peak	18
+ALY	27/11/2027	05/12/2027	2027 BAE Milli Günü (Eid Al Etihad) & Kış Sezonu Peak	18
+DXB	21/01/2028	13/02/2028	2028 Körfez & Kızıldeniz Kış Güneşi / Sömestr Peak	18
+SHJ	21/01/2028	13/02/2028	2028 Körfez & Kızıldeniz Kış Güneşi / Sömestr Peak	18
+KWI	21/01/2028	13/02/2028	2028 Körfez & Kızıldeniz Kış Güneşi / Sömestr Peak	18
+BAH	21/01/2028	13/02/2028	2028 Körfez & Kızıldeniz Kış Güneşi / Sömestr Peak	18
+SSH	21/01/2028	13/02/2028	2028 Körfez & Kızıldeniz Kış Güneşi / Sömestr Peak	18
+HRG	21/01/2028	13/02/2028	2028 Körfez & Kızıldeniz Kış Güneşi / Sömestr Peak	18
+CAI	21/01/2028	13/02/2028	2028 Körfez & Kızıldeniz Kış Güneşi / Sömestr Peak	18
+ALY	21/01/2028	13/02/2028	2028 Körfez & Kızıldeniz Kış Güneşi / Sömestr Peak	18
+DXB	29/11/2028	05/12/2028	2028 BAE Milli Günü (Eid Al Etihad) & Kış Sezonu Peak	18
+SHJ	29/11/2028	05/12/2028	2028 BAE Milli Günü (Eid Al Etihad) & Kış Sezonu Peak	18
+KWI	29/11/2028	05/12/2028	2028 BAE Milli Günü (Eid Al Etihad) & Kış Sezonu Peak	18
+BAH	29/11/2028	05/12/2028	2028 BAE Milli Günü (Eid Al Etihad) & Kış Sezonu Peak	18
+SSH	29/11/2028	05/12/2028	2028 BAE Milli Günü (Eid Al Etihad) & Kış Sezonu Peak	18
+HRG	29/11/2028	05/12/2028	2028 BAE Milli Günü (Eid Al Etihad) & Kış Sezonu Peak	18
+CAI	29/11/2028	05/12/2028	2028 BAE Milli Günü (Eid Al Etihad) & Kış Sezonu Peak	18
+ALY	29/11/2028	05/12/2028	2028 BAE Milli Günü (Eid Al Etihad) & Kış Sezonu Peak	18
+KWI	24/02/2026	01/03/2026	2026 Kuveyt Milli & Kurtuluş Günü (25-26 Şubat) Peak	20
+KWI	24/02/2027	28/02/2027	2027 Kuveyt Milli & Kurtuluş Günü (25-26 Şubat) Peak	20
+KWI	24/02/2028	29/02/2028	2028 Kuveyt Milli & Kurtuluş Günü (25-26 Şubat) Peak	20
+ECN	19/06/2026	13/09/2026	2026 Kıbrıs & Akdeniz/Karadeniz Yüksek Yaz Sezonu Peak	20
+AYT	19/06/2026	13/09/2026	2026 Kıbrıs & Akdeniz/Karadeniz Yüksek Yaz Sezonu Peak	20
+BJV	19/06/2026	13/09/2026	2026 Kıbrıs & Akdeniz/Karadeniz Yüksek Yaz Sezonu Peak	20
+DLM	19/06/2026	13/09/2026	2026 Kıbrıs & Akdeniz/Karadeniz Yüksek Yaz Sezonu Peak	20
+TZX	19/06/2026	13/09/2026	2026 Kıbrıs & Akdeniz/Karadeniz Yüksek Yaz Sezonu Peak	20
+RZV	19/06/2026	13/09/2026	2026 Kıbrıs & Akdeniz/Karadeniz Yüksek Yaz Sezonu Peak	20
+ECN	18/06/2027	12/09/2027	2027 Kıbrıs & Akdeniz/Karadeniz Yüksek Yaz Sezonu Peak	20
+AYT	18/06/2027	12/09/2027	2027 Kıbrıs & Akdeniz/Karadeniz Yüksek Yaz Sezonu Peak	20
+BJV	18/06/2027	12/09/2027	2027 Kıbrıs & Akdeniz/Karadeniz Yüksek Yaz Sezonu Peak	20
+DLM	18/06/2027	12/09/2027	2027 Kıbrıs & Akdeniz/Karadeniz Yüksek Yaz Sezonu Peak	20
+TZX	18/06/2027	12/09/2027	2027 Kıbrıs & Akdeniz/Karadeniz Yüksek Yaz Sezonu Peak	20
+RZV	18/06/2027	12/09/2027	2027 Kıbrıs & Akdeniz/Karadeniz Yüksek Yaz Sezonu Peak	20
+ECN	16/06/2028	10/09/2028	2028 Kıbrıs & Akdeniz/Karadeniz Yüksek Yaz Sezonu Peak	20
+AYT	16/06/2028	10/09/2028	2028 Kıbrıs & Akdeniz/Karadeniz Yüksek Yaz Sezonu Peak	20
+BJV	16/06/2028	10/09/2028	2028 Kıbrıs & Akdeniz/Karadeniz Yüksek Yaz Sezonu Peak	20
+DLM	16/06/2028	10/09/2028	2028 Kıbrıs & Akdeniz/Karadeniz Yüksek Yaz Sezonu Peak	20
+TZX	16/06/2028	10/09/2028	2028 Kıbrıs & Akdeniz/Karadeniz Yüksek Yaz Sezonu Peak	20
+RZV	16/06/2028	10/09/2028	2028 Kıbrıs & Akdeniz/Karadeniz Yüksek Yaz Sezonu Peak	20
+ECN	17/07/2026	22/07/2026	2026 KKTC 20 Temmuz Barış ve Özgürlük Bayramı Peak	22
+ECN	13/11/2026	17/11/2026	2026 KKTC 15 Kasım Cumhuriyet Bayramı Peak	20
+ECN	16/07/2027	21/07/2027	2027 KKTC 20 Temmuz Barış ve Özgürlük Bayramı Peak	22
+ECN	12/11/2027	16/11/2027	2027 KKTC 15 Kasım Cumhuriyet Bayramı Peak	20
+ECN	19/07/2028	24/07/2028	2028 KKTC 20 Temmuz Barış ve Özgürlük Bayramı Peak	22
+ECN	14/11/2028	19/11/2028	2028 KKTC 15 Kasım Cumhuriyet Bayramı Peak	20
