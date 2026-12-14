@@ -465,12 +465,19 @@ namespace FareWizard
                 List<RoundtripFareWizardSummary> gydUsd10Rt = GroupFareWizardEngine.BuildRoundtripSummaries(gydUsd10Res);
 
                 bool anchorUsd10Ok = gydUsd10Res.Count == 2 &&
-                                     gydUsd10Res.All(x => x.UsedManualReferenceAnchor && x.ManualReferenceMatchScope == "Aynı Acente • Oca-Nis" && Math.Abs(x.RecommendedLowBaseYr - 180.0) < 0.01 && Math.Abs(x.RecommendedHighBaseYr - 205.0) < 0.01) &&
+                                     gydUsd10Res.All(x => x.UsedManualReferenceAnchor &&
+                                                          x.ManualReferenceMatchScope == "Aynı Acente • Oca-Nis" &&
+                                                          x.JourneyLegCount == 2 &&
+                                                          Math.Abs(x.JourneyLowBaseYr - 360.0) < 0.01 &&
+                                                          Math.Abs(x.JourneyHighBaseYr - 410.0) < 0.01 &&
+                                                          Math.Abs(x.JourneyPrimaryBaseYr - 360.0) < 0.01) &&
                                      gydUsd10Rt.Count == 1 &&
+                                     gydUsd10Rt[0].UsedManualReferenceAnchor &&
                                      Math.Abs(gydUsd10Rt[0].RoundtripLowBaseYr - 360.0) < 0.01 &&
-                                     Math.Abs(gydUsd10Rt[0].RoundtripHighBaseYr - 410.0) < 0.01;
+                                     Math.Abs(gydUsd10Rt[0].RoundtripHighBaseYr - 410.0) < 0.01 &&
+                                     Math.Abs(gydUsd10Rt[0].RoundtripRecommendedBaseYr - 360.0) < 0.01;
 
-                // Yüzde (+%3) modu testi: 350*1.03 = 360.5 (180/bacak -> 360 RT), 400*1.03 = 412 (206/bacak -> 412 RT)
+                // Yüzde (+%3) modu testi: 350*1.03 = 360.5 -> 360 Total, 400*1.03 = 412 -> 412 Total
                 ManualReferencePricingOptions pct3Opts = new ManualReferencePricingOptions { Enabled = true, YoYMode = "PCT", YoYValue = 3.0 };
                 List<FareWizardAnalysisResult> gydPct3Res = GroupFareWizardEngine.AnalyzeRequests(
                     gydFebReqs, new List<CompanyFlightMetricRow>(), new List<CompanyFlightMetricRow>(), parsedManualRefs, 189, null, null, pct3Opts);
@@ -479,18 +486,30 @@ namespace FareWizard
                                     Math.Abs(gydPct3Rt[0].RoundtripLowBaseYr - 360.0) <= 2.0 &&
                                     Math.Abs(gydPct3Rt[0].RoundtripHighBaseYr - 412.0) <= 2.0;
 
-                // Tam ay (Mart 2027 -> geçen yıl Mart 400$ üst kademe -> birincil öneri HIGH = 205/bacak)
-                AgencyFareRequestInput gydMarReq = new AgencyFareRequestInput
+                // Tam ay (Mart 2027 Peak/Bayram dışı -> geçen yıl Mart 400$ üst kademe -> RoundtripRecommendedBaseYr = 410$)
+                List<AgencyFareRequestInput> gydMarReqs = new List<AgencyFareRequestInput>
                 {
-                    RowNumber = 1, JourneyGroupId = 1, RefNo = "NEW-2027-02", AgencyName = "BAKU TURIZM",
-                    MarketSemiRoute = "GYD-ESB", FlightDateText = "10/03/2027", ParsedFlightDate = new DateTime(2027, 3, 10),
-                    FlightYm = "2027-03", RequestedPax = 30, TargetCurrency = "USD"
+                    new AgencyFareRequestInput
+                    {
+                        RowNumber = 1, JourneyGroupId = 1, RefNo = "NEW-2027-02", AgencyName = "BAKU TURIZM",
+                        MarketSemiRoute = "GYD-ESB", FullJourneyRoutes = "GYD-ESB / ESB-GYD", LegDirection = "Gidiş",
+                        FlightDateText = "01/03/2027", ParsedFlightDate = new DateTime(2027, 3, 1),
+                        FlightYm = "2027-03", RequestedPax = 30, TargetCurrency = "USD"
+                    },
+                    new AgencyFareRequestInput
+                    {
+                        RowNumber = 2, JourneyGroupId = 1, RefNo = "NEW-2027-02", AgencyName = "BAKU TURIZM",
+                        MarketSemiRoute = "ESB-GYD", FullJourneyRoutes = "GYD-ESB / ESB-GYD", LegDirection = "Dönüş",
+                        FlightDateText = "03/03/2027", ParsedFlightDate = new DateTime(2027, 3, 3),
+                        FlightYm = "2027-03", RequestedPax = 30, TargetCurrency = "USD"
+                    }
                 };
-                FareWizardAnalysisResult gydMarRes = GroupFareWizardEngine.AnalyzeSingleRequest(
-                    gydMarReq, new List<CompanyFlightMetricRow>(), new List<CompanyFlightMetricRow>(), parsedManualRefs, 189, null, null, usd10Opts);
-                bool exactMonthTierOk = gydMarRes != null &&
-                                        gydMarRes.UsedManualReferenceAnchor &&
-                                        Math.Abs(gydMarRes.PrimaryRecommendedBaseYr - gydMarRes.RecommendedHighBaseYr) < 0.01;
+                List<FareWizardAnalysisResult> gydMarResList = GroupFareWizardEngine.AnalyzeRequests(
+                    gydMarReqs, new List<CompanyFlightMetricRow>(), new List<CompanyFlightMetricRow>(), parsedManualRefs, 189, null, null, usd10Opts);
+                List<RoundtripFareWizardSummary> gydMarRt = GroupFareWizardEngine.BuildRoundtripSummaries(gydMarResList);
+                bool exactMonthTierOk = gydMarRt.Count == 1 &&
+                                        gydMarResList.All(x => x.UsedManualReferenceAnchor && Math.Abs(x.JourneyPrimaryBaseYr - 410.0) < 0.01) &&
+                                        Math.Abs(gydMarRt[0].RoundtripRecommendedBaseYr - 410.0) < 0.01;
 
                 // Çapa kapalıyken (Enabled = false) Yield motorunu ezmemeli
                 ManualReferencePricingOptions disabledOpts = new ManualReferencePricingOptions { Enabled = false, YoYMode = "USD", YoYValue = 10.0 };
@@ -501,9 +520,13 @@ namespace FareWizard
                                         gydDisabledRes.MatchedManualReferenceFares != null &&
                                         gydDisabledRes.MatchedManualReferenceFares.Count > 0;
 
-                // 4 Bloklu Kısa Yorum + Word/PDF Export doğrulaması
+                // 4 Bloklu Kısa Yorum (Total Base+YR Vergisiz, one-way ayrımı YOK) + Word/PDF Export doğrulaması
                 string cText = gydUsd10Res[0].YieldCommentary ?? "";
                 bool fourBlockCommentaryOk = cText.Contains("1. ÖNERİLEN ÜCRET") &&
+                                             cText.Contains("Total Base+YR (Vergisiz): LOW 360 USD | HIGH 410 USD") &&
+                                             !cText.Contains("LOW 180") &&
+                                             !cText.Contains("Bacak Base+YR:") &&
+                                             !cText.Contains("Vergi Dahil Toplam:") &&
                                              cText.Contains("2. KAPASİTE & DOLULUK") &&
                                              cText.Contains("3. GEÇMİŞ KIYAS & MANUEL REFERANS") &&
                                              cText.Contains("4. PEAK, BAYRAM & NOTLAR") &&
@@ -528,6 +551,8 @@ namespace FareWizard
                 }
                 bool manualDocExportOk = File.Exists(manualDocx) && File.Exists(manualPdf) &&
                                          manualDocxXml.Contains("1. ÖNERİLEN ÜCRET") &&
+                                         manualDocxXml.Contains("ÖNERİLEN TOTAL Base+YR (LOW / HIGH)") &&
+                                         !manualDocxXml.Contains("Gidiş (LOW / HIGH)") &&
                                          manualDocxXml.Contains("MANUEL SERIES");
 
                 // Manuel Series cache kaydet/yükle round-trip (mevcut dosyayı koruyarak)
@@ -556,15 +581,15 @@ namespace FareWizard
                     !anchorDisabledOk || !fourBlockCommentaryOk || !manualDocExportOk || !manualCacheRoundTripOk)
                 {
                     Console.WriteLine(string.Format(
-                        "[FAIL] Faz 2 Manuel Series Referans / 4 Bloklu Yorum testi başarısız! Parse={0}, Usd10={1}, Pct3={2}, ExactMonth={3}, Disabled={4}, Commentary={5}, DocExport={6}, Cache={7}",
+                        "[FAIL] Faz 2/3 Total Base+YR / Manuel Series / 4 Bloklu Yorum testi başarısız! Parse={0}, Usd10={1}, Pct3={2}, ExactMonth={3}, Disabled={4}, Commentary={5}, DocExport={6}, Cache={7}",
                         seriesParseOk, anchorUsd10Ok, anchorPct3Ok, exactMonthTierOk,
                         anchorDisabledOk, fourBlockCommentaryOk, manualDocExportOk, manualCacheRoundTripOk));
                     return 1;
                 }
 
                 Console.WriteLine(string.Format(
-                    "[PASS] Faz 2 Manuel Series Referans & 4 Bloklu Yorum Testi: GYD-ESB/ESB-GYD 350-400$ (+10$) ➔ {0:0}-{1:0}$ | (+%3) ➔ {2:0}-{3:0}$ | 3-Seg Prorasyon + Cache + Word/PDF doğrulandı.",
-                    gydUsd10Rt[0].RoundtripLowBaseYr, gydUsd10Rt[0].RoundtripHighBaseYr,
+                    "[PASS] Total Base+YR (Vergisiz) & Manuel Series Testi: GYD-ESB/ESB-GYD 350-400$ (+10$) ➔ Total {0:0}-{1:0}$ | Mart Önerilen={2:0}$ | (+%3) ➔ {3:0}-{4:0}$ | One-way ayrımı olmadan doğrulandı.",
+                    gydUsd10Rt[0].RoundtripLowBaseYr, gydUsd10Rt[0].RoundtripHighBaseYr, gydMarRt[0].RoundtripRecommendedBaseYr,
                     gydPct3Rt[0].RoundtripLowBaseYr, gydPct3Rt[0].RoundtripHighBaseYr));
 
                 Console.WriteLine("=== TÜM FARE WIZARD TESTLERİ %100 BAŞARIYLA GEÇTİ ===");

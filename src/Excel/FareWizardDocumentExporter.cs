@@ -41,9 +41,7 @@ namespace FareWizard
             if (!string.IsNullOrEmpty(outDir) && !Directory.Exists(outDir))
                 Directory.CreateDirectory(outDir);
 
-            // Her Excel satır indeksine (SourceExcelRowIndex) karşılık gelen toplam önerilen Base+YR tutarını hesapla
-            // Eğer bir Excel satırında birden fazla segment varsa (örn. 4-segmentli AJET GRUP TALEP LİSTESİ veya CDGESB-ESBCDG),
-            // o satırdaki tüm bacakların önerilen Base+YR toplamı (Roundtrip Base+YR) ilgili satırın Base+YR hücresine yazılır.
+            // Her Excel satır indeksine (SourceExcelRowIndex) karşılık gelen toplam önerilen Base+YR (vergisiz) tutarını hesapla
             Dictionary<int, double> baseYrByExcelRow = new Dictionary<int, double>();
             var byExcelRow = safeLegs
                 .Where(x => x != null && x.SourceExcelRowIndex > 0)
@@ -51,7 +49,10 @@ namespace FareWizard
 
             foreach (var grp in byExcelRow)
             {
-                double rowSumBaseYr = Math.Round(grp.Sum(x => x.PrimaryRecommendedBaseYr > 0 ? x.PrimaryRecommendedBaseYr : x.PrimaryRecommendedFare), 2);
+                FareWizardAnalysisResult firstLeg = grp.First();
+                double rowSumBaseYr = firstLeg.JourneyPrimaryBaseYr > 0
+                    ? firstLeg.JourneyPrimaryBaseYr
+                    : Math.Round(grp.Sum(x => x.PrimaryRecommendedBaseYr > 0 ? x.PrimaryRecommendedBaseYr : x.PrimaryRecommendedFare), 0, MidpointRounding.AwayFromZero);
                 baseYrByExcelRow[grp.Key] = rowSumBaseYr;
             }
 
@@ -263,7 +264,8 @@ namespace FareWizard
                                 bool rowHasAirport = rowMap.Values.Any(v => !string.IsNullOrWhiteSpace(v) && Regex.IsMatch(v.Trim().ToUpperInvariant(), @"^[A-Z]{3}([-/][A-Z]{3})?$"));
                                 if (rowHasAirport && seqDataRowMatch < legResults.Count)
                                 {
-                                    valToWrite = legResults[seqDataRowMatch].PrimaryRecommendedBaseYr;
+                                    FareWizardAnalysisResult seqLeg = legResults[seqDataRowMatch];
+                                    valToWrite = seqLeg.JourneyPrimaryBaseYr > 0 ? seqLeg.JourneyPrimaryBaseYr : seqLeg.PrimaryRecommendedBaseYr;
                                     seqDataRowMatch++;
                                     matched = valToWrite > 0;
                                 }
@@ -371,7 +373,8 @@ namespace FareWizard
 
                     if (!matched && (i - 1) < legResults.Count)
                     {
-                        val = legResults[i - 1].PrimaryRecommendedBaseYr;
+                        FareWizardAnalysisResult seqCsvLeg = legResults[i - 1];
+                        val = seqCsvLeg.JourneyPrimaryBaseYr > 0 ? seqCsvLeg.JourneyPrimaryBaseYr : seqCsvLeg.PrimaryRecommendedBaseYr;
                         matched = val > 0;
                     }
 
@@ -437,8 +440,8 @@ namespace FareWizard
 
                 string[] headers = new string[]
                 {
-                    "No", "Talep No.", "AGT NAME", "Roundtrip / Parkur", "DEP_DATE_1", "DEP_1", "ARR_1",
-                    "DEP_DATE_2", "DEP_3", "ARR_3", "PAX", "Base+YR", "Vergi (USD)", "Vergi Dahil Toplam", "Peak Durumu"
+                    "No", "Talep No.", "AGT NAME", "Parkur", "DEP_DATE_1", "DEP_1", "ARR_1",
+                    "DEP_DATE_2", "DEP_3", "ARR_3", "PAX", "Base+YR", "Total Base+YR (LOW)", "Total Base+YR (HIGH)", "Peak Durumu"
                 };
 
                 sb.Append(@"<row r=""1"">");
@@ -471,8 +474,8 @@ namespace FareWizard
                     AppendXlsxStr(sb, rIdx, 9, d2);
                     AppendXlsxNum(sb, rIdx, 10, rt.PaxCount);
                     AppendXlsxNum(sb, rIdx, 11, rt.RoundtripRecommendedBaseYr);
-                    AppendXlsxNum(sb, rIdx, 12, rt.TotalTaxUsd);
-                    AppendXlsxNum(sb, rIdx, 13, rt.RoundtripRecommendedTotalWithTax);
+                    AppendXlsxNum(sb, rIdx, 12, rt.RoundtripLowBaseYr);
+                    AppendXlsxNum(sb, rIdx, 13, rt.RoundtripHighBaseYr);
                     AppendXlsxStr(sb, rIdx, 14, rt.PeakSummary);
                     sb.Append("</row>");
                 }
@@ -674,10 +677,10 @@ namespace FareWizard
                 DateTime.Now, legs.Count, rtSummaries.Count), false, "233C5B", 19, null);
             AppendWordParagraph(sb, "💡 İPUCU: Özet tablodaki Parkur kodlarının üzerine tıklayarak doğrudan ilgili parkurun analiz sayfasına atlayabilir, analiz sayfalarındaki '⬆ Önerilen Ücretler Özetine Dön' bağlantısıyla tekrar sayfa başına dönebilirsiniz.", true, "003B7A", 18, "EBF3FC");
 
-            // Bölüm 1: Roundtrip Özet Tablosu (Parkur Hücresi Tıklanabilir İç Bağlantılı)
+            // Bölüm 1: Total Base+YR (Vergisiz) Önerilen Ücretler Özeti (Parkur Hücresi Tıklanabilir İç Bağlantılı)
             if (rtSummaries.Count > 0)
             {
-                AppendWordParagraph(sb, "1. ROUNDTRIP (GİDİŞ-DÖNÜŞ) VE YOLCULUK BAZLI ÖNERİLEN ÜCRETLER ÖZETİ (PARKUR ÜZERİNE TIKLA ➔ ANALİZE GİT)", true, "FFFFFF", 22, "003B7A");
+                AppendWordParagraph(sb, "1. ÖNERİLEN TOTAL Base+YR (VERGİSİZ) ÜCRETLER ÖZETİ (PARKUR ÜZERİNE TIKLA ➔ ANALİZE GİT)", true, "FFFFFF", 22, "003B7A");
                 sb.Append(@"<w:tbl><w:tblPr><w:tblW w:w=""5000"" w:type=""pct""/><w:tblBorders>
                   <w:top w:val=""single"" w:sz=""6"" w:space=""0"" w:color=""B8CCE4""/>
                   <w:left w:val=""single"" w:sz=""6"" w:space=""0"" w:color=""B8CCE4""/>
@@ -689,8 +692,8 @@ namespace FareWizard
 
                 AppendWordTableRow(sb, new string[]
                 {
-                    "Talep No", "Acente", "Roundtrip / Parkur (Tıkla ➔ Analiz)", "Gidiş / Dönüş Tarihleri", "PAX",
-                    "Gidiş (LOW / HIGH)", "Dönüş (LOW / HIGH)", "ÖNERİLEN Base+YR (LOW / HIGH)", "Vergi ($)", "VERGİ DAHİL (LOW / HIGH)"
+                    "Talep No", "Acente", "Parkur (Tıkla ➔ Analiz)", "Tarihler", "PAX",
+                    "ÖNERİLEN TOTAL Base+YR (LOW / HIGH)", "Önerilen Ana Base+YR", "Kaynak / Referans"
                 }, true, "002554", "FFFFFF");
 
                 foreach (RoundtripFareWizardSummary rt in rtSummaries)
@@ -705,11 +708,9 @@ namespace FareWizard
                         "🔗 " + rt.RoundtripRouteCode + (rt.HasPeakLeg ? " (PEAK)" : "") + " ⤵",
                         dates,
                         rt.PaxCount.ToString(CultureInfo.InvariantCulture),
-                        string.Format(CultureInfo.InvariantCulture, "L:{0:0} / H:{1:0} {2}", rt.OutboundLowBaseYr, rt.OutboundHighBaseYr, rt.Currency),
-                        rt.InboundRoute != "-" ? string.Format(CultureInfo.InvariantCulture, "L:{0:0} / H:{1:0} {2}", rt.InboundLowBaseYr, rt.InboundHighBaseYr, rt.Currency) : "-",
                         string.Format(CultureInfo.InvariantCulture, "LOW: {0:0} | HIGH: {1:0} {2}", rt.RoundtripLowBaseYr, rt.RoundtripHighBaseYr, rt.Currency),
-                        string.Format(CultureInfo.InvariantCulture, "{0:0} USD", rt.TotalTaxUsd),
-                        string.Format(CultureInfo.InvariantCulture, "LOW: {0:0} | HIGH: {1:0} {2}", rt.RoundtripLowTotalWithTax, rt.RoundtripHighTotalWithTax, rt.Currency)
+                        string.Format(CultureInfo.InvariantCulture, "{0:0} {1}", rt.RoundtripRecommendedBaseYr, rt.Currency),
+                        !string.IsNullOrWhiteSpace(rt.ManualReferenceSummary) ? rt.ManualReferenceSummary : "Yield Modeli"
                     }, 2, anchorName, rt.HasPeakLeg ? "FFF3CD" : "F4F8FC", "002554");
                 }
                 sb.Append("</w:tbl>");
@@ -803,9 +804,12 @@ namespace FareWizard
                 AppendWordParagraph(sb, titleText, true, "FFFFFF", 21, headerFill);
                 AppendWordInternalHyperlinkParagraph(sb, "top_summary", "⬆ Önerilen Ücretler Özetine Dön (Sayfa Başı)", "003B7A", "E8F2FC");
 
+                double jLowDoc = r.JourneyLowBaseYr > 0 ? r.JourneyLowBaseYr : r.RecommendedLowBaseYr;
+                double jHighDoc = r.JourneyHighBaseYr > 0 ? r.JourneyHighBaseYr : r.RecommendedHighBaseYr;
+                double jPrimDoc = r.JourneyPrimaryBaseYr > 0 ? r.JourneyPrimaryBaseYr : r.PrimaryRecommendedBaseYr;
                 string decisionLine = string.Format(CultureInfo.InvariantCulture,
-                    "KARAR ÖZETİ ➔ Önerilen Base+YR: LOW {0:0} {2} / HIGH {1:0} {2}   |   Parkur Vergisi: +{3:0} USD   |   Vergi Dahil Toplam: LOW {4:0} {2} / HIGH {5:0} {2}",
-                    r.RecommendedLowBaseYr, r.RecommendedHighBaseYr, r.Currency, r.RouteTaxUsd, r.RecommendedLowTotalWithTax, r.RecommendedHighTotalWithTax);
+                    "KARAR ÖZETİ ➔ Total Base+YR (Vergisiz): LOW {0:0} {2} | HIGH {1:0} {2} (Önerilen: {3:0} {2})   |   Parkur: {4}",
+                    jLowDoc, jHighDoc, r.Currency, jPrimDoc, !string.IsNullOrWhiteSpace(r.FullJourneyRoutes) ? r.FullJourneyRoutes : r.MarketSemiRoute);
                 AppendWordParagraph(sb, decisionLine, true, "0E622D", 20, "D4F5DF");
 
                 int pCapDoc = r.PastRealCapacity > 0 ? r.PastRealCapacity : r.AircraftCapacity;
@@ -1148,13 +1152,12 @@ namespace FareWizard
 
             if (rtSummaries.Count > 0)
             {
-                sb.Append("<h2><span>1. ROUNDTRIP (GİDİŞ-DÖNÜŞ) VE YOLCULUK BAZLI ÖNERİLEN ÜCRETLER ÖZETİ (LOW &amp; HIGH)</span><span style='font-size:10px;font-weight:normal;color:#ffd43b;'>🔍 Parkur üzerine tıklayarak ilgili analiz sayfasına atlayabilirsiniz</span></h2>");
-                sb.Append("<table><thead><tr><th>Talep No</th><th>Acente</th><th>Roundtrip Parkur &amp; Sefer Analiz Linkleri (Tıkla ➔ Git)</th><th>Gidiş / Dönüş Tarihleri</th><th>PAX</th><th>Gidiş Base+YR<br/>(LOW / HIGH)</th><th>Dönüş Base+YR<br/>(LOW / HIGH)</th><th>ÖNERİLEN Base+YR<br/>(LOW / HIGH)</th><th>Vergi ($)</th><th>VERGİ DAHİL TOPLAM<br/>(LOW / HIGH)</th></tr></thead><tbody>");
+                sb.Append("<h2><span>1. ÖNERİLEN TOTAL Base+YR (VERGİSİZ) ÜCRETLER ÖZETİ (LOW &amp; HIGH)</span><span style='font-size:10px;font-weight:normal;color:#ffd43b;'>🔍 Parkur üzerine tıklayarak ilgili analiz sayfasına atlayabilirsiniz</span></h2>");
+                sb.Append("<table><thead><tr><th>Talep No</th><th>Acente</th><th>Parkur &amp; Sefer Analiz Linkleri (Tıkla ➔ Git)</th><th>Tarihler</th><th>PAX</th><th>ÖNERİLEN TOTAL Base+YR<br/>(LOW / HIGH — Vergisiz)</th><th>Önerilen Ana Base+YR</th><th>Kaynak / Referans</th></tr></thead><tbody>");
                 foreach (RoundtripFareWizardSummary rt in rtSummaries)
                 {
                     string dates = rt.InboundDateText != "-" ? (rt.OutboundDateText + " ➔ " + rt.InboundDateText) : rt.OutboundDateText;
                     int firstLegRow = (rt.LegResults != null && rt.LegResults.Count > 0) ? rt.LegResults[0].RowNumber : 1;
-                    int secondLegRow = (rt.LegResults != null && rt.LegResults.Count > 1) ? rt.LegResults[1].RowNumber : firstLegRow;
 
                     StringBuilder legLinksHtml = new StringBuilder();
                     legLinksHtml.AppendFormat(CultureInfo.InvariantCulture,
@@ -1176,21 +1179,12 @@ namespace FareWizard
                         legLinksHtml.Append("</div>");
                     }
 
-                    string outCellHtml = string.Format(CultureInfo.InvariantCulture,
-                        @"<a class=""nav-link"" href=""#leg-{0}"">L:{1:0} / H:{2:0} {3}</a><br/><span style='font-size:9px;color:#555;'>({4})</span>",
-                        firstLegRow, rt.OutboundLowBaseYr, rt.OutboundHighBaseYr, EscapeXml(rt.Currency), EscapeXml(rt.OutboundRoute));
-
-                    string inCellHtml = rt.InboundRoute != "-"
-                        ? string.Format(CultureInfo.InvariantCulture,
-                            @"<a class=""nav-link"" href=""#leg-{0}"">L:{1:0} / H:{2:0} {3}</a><br/><span style='font-size:9px;color:#555;'>({4})</span>",
-                            secondLegRow, rt.InboundLowBaseYr, rt.InboundHighBaseYr, EscapeXml(rt.Currency), EscapeXml(rt.InboundRoute))
-                        : "-";
-
+                    string srcLabel = !string.IsNullOrWhiteSpace(rt.ManualReferenceSummary) ? rt.ManualReferenceSummary : "Yield Modeli";
                     sb.AppendFormat(CultureInfo.InvariantCulture,
-                        "<tr><td>{0}</td><td><b>{1}</b></td><td>{2}</td><td>{3}</td><td>{4}</td><td>{5}</td><td>{6}</td><td style='background:#d4f5df;font-weight:bold;color:#0e622d;'><a class=\"nav-link\" style='color:#0e622d;' href=\"#leg-{7}\">LOW: {8:0} | HIGH: {9:0} {10}</a></td><td>{11:0} USD</td><td style='background:#e8f4fd;font-weight:bold;'>LOW: {12:0} | HIGH: {13:0} {10}</td></tr>",
+                        "<tr><td>{0}</td><td><b>{1}</b></td><td>{2}</td><td>{3}</td><td>{4}</td><td style='background:#d4f5df;font-weight:bold;color:#0e622d;'><a class=\"nav-link\" style='color:#0e622d;' href=\"#leg-{5}\">LOW: {6:0} | HIGH: {7:0} {8}</a></td><td style='background:#e8f4fd;font-weight:bold;color:#002554;'>{9:0} {8}</td><td>{10}</td></tr>",
                         EscapeXml(rt.RefNo), EscapeXml(rt.AgencyName), legLinksHtml.ToString(), EscapeXml(dates),
-                        rt.PaxCount, outCellHtml, inCellHtml,
-                        firstLegRow, rt.RoundtripLowBaseYr, rt.RoundtripHighBaseYr, EscapeXml(rt.Currency), rt.TotalTaxUsd, rt.RoundtripLowTotalWithTax, rt.RoundtripHighTotalWithTax);
+                        rt.PaxCount, firstLegRow, rt.RoundtripLowBaseYr, rt.RoundtripHighBaseYr, EscapeXml(rt.Currency),
+                        rt.RoundtripRecommendedBaseYr, EscapeXml(srcLabel));
                 }
                 sb.Append("</tbody></table>");
             }
@@ -1254,9 +1248,12 @@ namespace FareWizard
                     r.IsPeakDate ? "peak" : "", r.RowNumber, EscapeXml(r.MarketSemiRoute), EscapeXml(r.FullJourneyRoutes),
                     EscapeXml(r.FlightDateText), EscapeXml(r.AgencyName), r.RequestedPax, EscapeXml(r.PeakBadgeText));
 
+                double jLowHtml = r.JourneyLowBaseYr > 0 ? r.JourneyLowBaseYr : r.RecommendedLowBaseYr;
+                double jHighHtml = r.JourneyHighBaseYr > 0 ? r.JourneyHighBaseYr : r.RecommendedHighBaseYr;
+                double jPrimHtml = r.JourneyPrimaryBaseYr > 0 ? r.JourneyPrimaryBaseYr : r.PrimaryRecommendedBaseYr;
                 sb.AppendFormat(CultureInfo.InvariantCulture,
-                    @"<div class=""card-decision""><span>ANA KARAR ➔ Önerilen Base+YR: LOW {0:0} {2} / HIGH {1:0} {2}  |  Parkur Vergisi: +{3:0} USD  |  Vergi Dahil Toplam: LOW {4:0} {2} / HIGH {5:0} {2}</span><span style='font-size:10px;color:#002554;'>Gerçek Uçak Kapasitesi: Geçmiş {6:0} / İleri {7:0} koltuk (Grup Kap. Payı: %{8:0})</span></div>",
-                    r.RecommendedLowBaseYr, r.RecommendedHighBaseYr, EscapeXml(r.Currency), r.RouteTaxUsd, r.RecommendedLowTotalWithTax, r.RecommendedHighTotalWithTax,
+                    @"<div class=""card-decision""><span>ANA KARAR ➔ Total Base+YR (Vergisiz): LOW {0:0} {2} | HIGH {1:0} {2} (Önerilen: {3:0} {2})</span><span style='font-size:10px;color:#002554;'>Gerçek Uçak Kapasitesi: Geçmiş {4:0} / İleri {5:0} koltuk (Grup Kap. Payı: %{6:0})</span></div>",
+                    jLowHtml, jHighHtml, EscapeXml(r.Currency), jPrimHtml,
                     r.PastRealCapacity > 0 ? r.PastRealCapacity : (double)r.AircraftCapacity,
                     r.ForwardRealCapacity > 0 ? r.ForwardRealCapacity : (double)r.AircraftCapacity,
                     r.CabinBlockSharePct);
@@ -1334,18 +1331,17 @@ namespace FareWizard
             List<UniqueRouteMonthSummary> uniqueRouteMonths = GroupFareWizardEngine.BuildUniqueRouteMonthSummaries(legs);
 
             List<string> summaryPage = new List<string>();
-            summaryPage.Add("FARE WIZARD - SEFER BAZLI DETAYLI ANALIZ RAPORU (INTERAKTIF PDF)");
-            summaryPage.Add(string.Format(CultureInfo.InvariantCulture, "Tarih: {0:dd.MM.yyyy HH:mm} | Toplam Sefer: {1} | Roundtrip Grup: {2}", DateTime.Now, legs.Count, rtSummaries.Count));
+            summaryPage.Add("FARE WIZARD - TOTAL BASE+YR (VERGISIZ) ANALIZ RAPORU (INTERAKTIF PDF)");
+            summaryPage.Add(string.Format(CultureInfo.InvariantCulture, "Tarih: {0:dd.MM.yyyy HH:mm} | Toplam Sefer: {1} | Toplam Talep: {2}", DateTime.Now, legs.Count, rtSummaries.Count));
             summaryPage.Add("==========================================================================================================");
-            summaryPage.Add("1. ONERILEN UCRETLER OZETI (Parkur satirina tiklayarak ilgili analiz sayfasina atlayabilirsiniz):");
+            summaryPage.Add("1. ONERILEN TOTAL Base+YR (VERGISIZ) UCRETLER OZETI (Parkur satirina tiklayarak analize atlayabilirsiniz):");
 
             foreach (RoundtripFareWizardSummary rt in rtSummaries)
             {
                 summaryPage.Add(string.Format(CultureInfo.InvariantCulture,
-                    "  [TIKLA->GIT] [{0}] {1} | {2} ({3} PAX) -> Gidis: L:{4:0}/H:{5:0} + Donus: L:{6:0}/H:{7:0} = ONERILEN Base+YR: LOW {8:0} / HIGH {9:0} {10} (+Vergi {11:0}$ = LOW {12:0} / HIGH {13:0} {10})",
+                    "  [TIKLA->GIT] [{0}] {1} | {2} ({3} PAX) -> TOTAL Base+YR (Vergisiz): LOW {4:0} | HIGH {5:0} {6} (Onerilen: {7:0} {6})",
                     rt.RefNo, rt.AgencyName, rt.RoundtripRouteCode, rt.PaxCount,
-                    rt.OutboundLowBaseYr, rt.OutboundHighBaseYr, rt.InboundLowBaseYr, rt.InboundHighBaseYr,
-                    rt.RoundtripLowBaseYr, rt.RoundtripHighBaseYr, rt.Currency, rt.TotalTaxUsd, rt.RoundtripLowTotalWithTax, rt.RoundtripHighTotalWithTax));
+                    rt.RoundtripLowBaseYr, rt.RoundtripHighBaseYr, rt.Currency, rt.RoundtripRecommendedBaseYr));
             }
             summaryPage.Add("----------------------------------------------------------------------------------------------------------");
             summaryPage.Add("2.A BACAK BAZLI AYLIK ANALIZ (SEFERLERDEN BAGIMSIZ PARKUR VE AY BAZLI TEKIL TABLO):");

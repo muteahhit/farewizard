@@ -10,8 +10,9 @@
   - **⭐ Eski Talepler (Pusula Series Excel Referansı):** Pusula Series formatındaki eski grup taleplerini (`DEP 1..4`, `ARR 1..4`, `DEP DATE 1/2`, `AGT NAME`, `PAX`, `Base+YR`) tek tıkla manuel yükleme. `Base+YR` sütunu kaç segment olursa olsun tüm yolculuğun **vergisiz toplam ücreti** olarak okunur ve segmentlere mil oranıyla dağıtılır (vergi tekrar düşülmez).
   - **Dönem & Acente Kademesi Koruma:** Geçen yıl aynı acente/parkur ve dönemde (`Oca-Nis`, `May-Ağu`, `Eyl-Ara`) verilen ücret kademeleri (örn. `350–400 USD`) ana referans alınır; seçilebilir yıllık artış (`%` veya `$ Toplam` — örn. `+10$` ➔ `360–410 USD`) ile Peak/Bayram/doluluk etkisi ölçülü şekilde uygulanır.
   - Acente grup taleplerini Excel/CSV, sürükle-bırak, `Ctrl+V` (pano) veya hızlı tekil hesaplayıcı ile ekleme.
-  - **Düzenli 4 Bloklu Kısa Yorum:** Her bacak ve Roundtrip için tekrarsız, sade 4 numaralı başlık (`1. ÖNERİLEN ÜCRET`, `2. KAPASİTE & DOLULUK`, `3. GEÇMİŞ KIYAS & MANUEL REFERANS`, `4. PEAK, BAYRAM & NOTLAR`).
-  - *Semiroute* ve *Roundtrip* özet tablo görünümleri; 4 sayfalı Excel (`.xlsx`), etkileşimli linkli Word (`.docx`), PDF (`.pdf`) raporları ve acente talep dosyasına otomatik `Base+YR` doldurma.
+  - **Total Base+YR (Vergisiz) Tek Parça Öneri:** Önerilen ücretler one-way (gidiş/dönüş ayrı) bölünmeden, doğrudan tüm yolculuğun **Total Base+YR (vergisiz)** tutarı olarak ana tabloda, KPI kartında, 4 bloklu yorumda ve Excel/Word/PDF raporlarında sunulur.
+  - **Düzenli 4 Bloklu Kısa Yorum:** Her talep için tekrarsız, sade 4 numaralı başlık (`1. ÖNERİLEN ÜCRET`, `2. KAPASİTE & DOLULUK`, `3. GEÇMİŞ KIYAS & MANUEL REFERANS`, `4. PEAK, BAYRAM & NOTLAR`).
+  - 4 sayfalı Excel (`.xlsx`), etkileşimli linkli Word (`.docx`), PDF (`.pdf`) raporları ve acente talep dosyasına otomatik `Base+YR` doldurma.
 - **2. Grup Ücretleri Havuzu (`6`=Seri / `G`=Hac-Umre / Münferit):**
   - Verilen grup ücretlerinin mil prorasyonu, statü ve USD vergi düşümü (`Base+YR`) ile kalıcı havuz yönetimi; **Kaynak filtresi** (`Tümü`, `⭐ Manuel Series Referansları`, `📚 Sadece Genel Havuz`) ile manuel yüklenen Series kayıtlarını tek ekrandan görüntüleme ve yönetme.
   - Excel/CSV, Pusula Series Excel veya `master_all_data.tsv` dosyasından içe aktarma desteği.

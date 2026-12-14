@@ -278,10 +278,19 @@ namespace FareWizard
             RefreshWizardDataStatusLabels();
             RunWizardAnalysis(false);
 
-            if (_lvWizardResults.Items.Count > 0)
+            if (_wizardGridViewMode == 1 && _lvWizardRoundtripResults != null && _lvWizardRoundtripResults.Items.Count > 0)
             {
-                _lvWizardResults.Items[_lvWizardResults.Items.Count - 1].Selected = true;
-                _lvWizardResults.EnsureVisible(_lvWizardResults.Items.Count - 1);
+                _lvWizardRoundtripResults.SelectedItems.Clear();
+                int lastIdx = _lvWizardRoundtripResults.Items.Count - 1;
+                _lvWizardRoundtripResults.Items[lastIdx].Selected = true;
+                _lvWizardRoundtripResults.EnsureVisible(lastIdx);
+            }
+            else if (_lvWizardResults != null && _lvWizardResults.Items.Count > 0)
+            {
+                _lvWizardResults.SelectedItems.Clear();
+                int lastIdx = _lvWizardResults.Items.Count - 1;
+                _lvWizardResults.Items[lastIdx].Selected = true;
+                _lvWizardResults.EnsureVisible(lastIdx);
             }
         }
 
@@ -789,11 +798,11 @@ namespace FareWizard
 
             if (_lblWizKpiAvgFare != null)
             {
-                if (_wizAnalysisResults != null && _wizAnalysisResults.Count > 0)
+                if (_wizRoundtripResults != null && _wizRoundtripResults.Count > 0)
                 {
-                    double avgLow = Math.Round(_wizAnalysisResults.Average(x => x.RecommendedLowBaseYr > 0 ? x.RecommendedLowBaseYr : x.PrimaryRecommendedBaseYr), 0, MidpointRounding.AwayFromZero);
-                    double avgHigh = Math.Round(_wizAnalysisResults.Average(x => x.RecommendedHighBaseYr > 0 ? x.RecommendedHighBaseYr : (x.Tier2Fare ?? x.PrimaryRecommendedBaseYr)), 0, MidpointRounding.AwayFromZero);
-                    string cur = _wizAnalysisResults[0].Currency;
+                    double avgLow = Math.Round(_wizRoundtripResults.Average(x => x.RoundtripLowBaseYr), 0, MidpointRounding.AwayFromZero);
+                    double avgHigh = Math.Round(_wizRoundtripResults.Average(x => x.RoundtripHighBaseYr), 0, MidpointRounding.AwayFromZero);
+                    string cur = _wizRoundtripResults[0].Currency;
                     _lblWizKpiAvgFare.Text = string.Format(CultureInfo.InvariantCulture, "LOW: {0:0} | HIGH: {1:0} {2}", avgLow, avgHigh, cur);
                 }
                 else
@@ -886,9 +895,11 @@ namespace FareWizard
                         lvi.SubItems.Add(r.PastDateGivenFaresSummary);
                         lvi.SubItems.Add(r.PastDowGivenFaresSummary);
                         lvi.SubItems.Add(r.FutureGivenFaresSummary);
-                        lvi.SubItems.Add(string.Format(CultureInfo.InvariantCulture, "LOW:{0:0} | HIGH:{1:0} {2}", r.RecommendedLowBaseYr, r.RecommendedHighBaseYr, r.Currency));
-                        lvi.SubItems.Add(string.Format(CultureInfo.InvariantCulture, "+{0:0} $", r.RouteTaxUsd));
-                        lvi.SubItems.Add(string.Format(CultureInfo.InvariantCulture, "LOW:{0:0} | HIGH:{1:0} {2}", r.RecommendedLowTotalWithTax, r.RecommendedHighTotalWithTax, r.Currency));
+                        double jLowLeg = r.JourneyLowBaseYr > 0 ? r.JourneyLowBaseYr : r.RecommendedLowBaseYr;
+                        double jHighLeg = r.JourneyHighBaseYr > 0 ? r.JourneyHighBaseYr : r.RecommendedHighBaseYr;
+                        double jPrimLeg = r.JourneyPrimaryBaseYr > 0 ? r.JourneyPrimaryBaseYr : r.PrimaryRecommendedBaseYr;
+                        lvi.SubItems.Add(string.Format(CultureInfo.InvariantCulture, "LOW: {0:0} | HIGH: {1:0} {2}", jLowLeg, jHighLeg, r.Currency));
+                        lvi.SubItems.Add(string.Format(CultureInfo.InvariantCulture, "{0:0} {1}", jPrimLeg, r.Currency));
 
                         if (r.RecommendedTierCount == 1 || r.IsPeakDate)
                         {
@@ -914,7 +925,7 @@ namespace FareWizard
                 _lvWizardResults.EndUpdate();
             }
 
-            // 2. Roundtrip (Gidiş-Dönüş: CDGESB-ESBCDG) Tablo
+            // 1 (Varsayılan). Total Base+YR (Vergisiz) Önerilen Ücretler Tablosu
             if (_lvWizardRoundtripResults != null)
             {
                 _lvWizardRoundtripResults.BeginUpdate();
@@ -933,16 +944,19 @@ namespace FareWizard
                         lvi.SubItems.Add(rt.InboundDateText);
                         lvi.SubItems.Add(rt.PaxCount.ToString(CultureInfo.InvariantCulture));
                         lvi.SubItems.Add(rt.PeakSummary);
-                        lvi.SubItems.Add(string.Format(CultureInfo.InvariantCulture, "L:{0:0} / H:{1:0} {2}", rt.OutboundLowBaseYr, rt.OutboundHighBaseYr, rt.Currency));
-                        lvi.SubItems.Add(rt.InboundRoute != "-" ? string.Format(CultureInfo.InvariantCulture, "L:{0:0} / H:{1:0} {2}", rt.InboundLowBaseYr, rt.InboundHighBaseYr, rt.Currency) : "-");
-                        lvi.SubItems.Add(string.Format(CultureInfo.InvariantCulture, "LOW:{0:0} | HIGH:{1:0} {2}", rt.RoundtripLowBaseYr, rt.RoundtripHighBaseYr, rt.Currency));
-                        lvi.SubItems.Add(string.Format(CultureInfo.InvariantCulture, "+{0:0} $", rt.TotalTaxUsd));
-                        lvi.SubItems.Add(string.Format(CultureInfo.InvariantCulture, "LOW:{0:0} | HIGH:{1:0} {2}", rt.RoundtripLowTotalWithTax, rt.RoundtripHighTotalWithTax, rt.Currency));
+                        lvi.SubItems.Add(string.Format(CultureInfo.InvariantCulture, "LOW: {0:0} | HIGH: {1:0} {2}", rt.RoundtripLowBaseYr, rt.RoundtripHighBaseYr, rt.Currency));
+                        lvi.SubItems.Add(string.Format(CultureInfo.InvariantCulture, "{0:0} {1}", rt.RoundtripRecommendedBaseYr, rt.Currency));
+                        lvi.SubItems.Add(!string.IsNullOrWhiteSpace(rt.ManualReferenceSummary) ? rt.ManualReferenceSummary : "Yield Modeli");
 
                         if (rt.HasPeakLeg)
                         {
                             lvi.BackColor = RowErrorBack;
                             lvi.ForeColor = RowErrorFore;
+                        }
+                        else if (rt.UsedManualReferenceAnchor)
+                        {
+                            lvi.BackColor = Color.FromArgb(255, 250, 232);
+                            lvi.ForeColor = Color.FromArgb(120, 62, 0);
                         }
                         else if (rt.LegResults != null && rt.LegResults.Any(x => x.DisplacedRetailSeats > 0))
                         {
@@ -977,15 +991,15 @@ namespace FareWizard
                 _rtbWizardDetailCommentary.Clear();
             }
 
-            if (_btnWizViewSemiRoute != null)
-            {
-                int sCnt = _wizAnalysisResults != null ? _wizAnalysisResults.Count : 0;
-                _btnWizViewSemiRoute.Text = string.Format("✈ 1. Semiroute (Bacak Bazlı) Analiz ({0})", sCnt);
-            }
             if (_btnWizViewRoundtrip != null)
             {
                 int rtCnt = _wizRoundtripResults != null ? _wizRoundtripResults.Count : 0;
-                _btnWizViewRoundtrip.Text = string.Format("🔄 2. Roundtrip (CDGESB-ESBCDG) Önerilen Ücretler ({0})", rtCnt);
+                _btnWizViewRoundtrip.Text = string.Format("💰 1. Önerilen Total Base+YR ({0})", rtCnt);
+            }
+            if (_btnWizViewSemiRoute != null)
+            {
+                int sCnt = _wizAnalysisResults != null ? _wizAnalysisResults.Count : 0;
+                _btnWizViewSemiRoute.Text = string.Format("✈ 2. Bacak Bazlı Uçuş Analizi ({0})", sCnt);
             }
         }
 
@@ -1013,27 +1027,134 @@ namespace FareWizard
 
             _rtbWizardDetailCommentary.Clear();
 
+            string datesInfo = rt.InboundDateText != "-"
+                ? (rt.OutboundDateText + " ➔ " + rt.InboundDateText)
+                : rt.OutboundDateText;
             AppendRtbLine(_rtbWizardDetailCommentary,
-                string.Format(CultureInfo.InvariantCulture, "ROUNDTRIP  •  {0} ({1})  •  {2}  •  {3} PAX",
-                    rt.RoundtripRouteCode, rt.FormattedItinerary, rt.AgencyName, rt.PaxCount),
+                string.Format(CultureInfo.InvariantCulture, "TALEP #{0}  •  {1} ({2})  •  {3}  •  {4}  •  {5} PAX",
+                    rt.JourneyNo, rt.RoundtripRouteCode, rt.FormattedItinerary, datesInfo, rt.AgencyName, rt.PaxCount),
                 Color.White, true, 9.5f);
+            AppendRtbLine(_rtbWizardDetailCommentary, "──────────────────────────────────────────────────────────────────────────────────", Color.FromArgb(51, 82, 122), false, 8f);
+
+            List<FareWizardAnalysisResult> legs = rt.LegResults ?? new List<FareWizardAnalysisResult>();
+
+            // 1. ÖNERİLEN ÜCRET (TOTAL Base+YR — VERGİSİZ)
+            AppendRtbLine(_rtbWizardDetailCommentary, "1. ÖNERİLEN ÜCRET (TOTAL Base+YR — VERGİSİZ)", Color.FromArgb(56, 189, 248), true, 8.75f);
             AppendRtbLine(_rtbWizardDetailCommentary,
-                string.Format(CultureInfo.InvariantCulture, "   • Önerilen Base+YR: LOW {0:0} {2} | HIGH {1:0} {2}   (Gidiş: {3:0}-{4:0} + Dönüş: {5:0}-{6:0})",
-                    rt.RoundtripLowBaseYr, rt.RoundtripHighBaseYr, rt.Currency,
-                    rt.OutboundLowBaseYr, rt.OutboundHighBaseYr, rt.InboundLowBaseYr, rt.InboundHighBaseYr),
-                Color.FromArgb(74, 222, 128), true, 8.75f);
+                string.Format(CultureInfo.InvariantCulture, "   • Total Base+YR (Vergisiz): LOW {0:0} {2} | HIGH {1:0} {2}   (Önerilen: {3:0} {2})",
+                    rt.RoundtripLowBaseYr, rt.RoundtripHighBaseYr, rt.Currency, rt.RoundtripRecommendedBaseYr),
+                Color.FromArgb(74, 222, 128), true, 9f);
             AppendRtbLine(_rtbWizardDetailCommentary,
-                string.Format(CultureInfo.InvariantCulture, "   • Vergi Dahil Toplam: LOW {0:0} {2} | HIGH {1:0} {2}   (Toplam Vergi: +{3:0} USD)   |   Peak: {4}",
-                    rt.RoundtripLowTotalWithTax, rt.RoundtripHighTotalWithTax, rt.Currency, rt.TotalTaxUsd, rt.PeakSummary),
+                string.Format(CultureInfo.InvariantCulture, "   • Kaynak: {0}  |  Bacak Sayısı: {1} (Tek parça toplam vergisiz öneri)",
+                    !string.IsNullOrWhiteSpace(rt.ManualReferenceSummary) ? rt.ManualReferenceSummary : "Yield Modeli",
+                    Math.Max(1, legs.Count)),
                 Color.FromArgb(203, 213, 225), false, 8.5f);
 
-            if (rt.LegResults != null)
+            // 2. KAPASİTE & DOLULUK (BACAK ÖZETİ)
+            AppendRtbLine(_rtbWizardDetailCommentary, "2. KAPASİTE & DOLULUK", Color.FromArgb(56, 189, 248), true, 8.75f);
+            foreach (FareWizardAnalysisResult leg in legs)
             {
-                foreach (FareWizardAnalysisResult leg in rt.LegResults)
+                if (leg == null) continue;
+                int capShow = leg.PastRealCapacity > 0 ? leg.PastRealCapacity : (leg.ForwardRealCapacity > 0 ? leg.ForwardRealCapacity : leg.AircraftCapacity);
+                List<string> metrics = new List<string>();
+                metrics.Add(string.Format(CultureInfo.InvariantCulture, "Kap:{0} (%{1:0})", capShow, leg.CabinBlockSharePct));
+                if (leg.HasPastDailyMatch)
+                    metrics.Add(string.Format(CultureInfo.InvariantCulture, "Geçmiş Gün: %{0:0} LF, {1:0} {2}", leg.PastDailyLfPct, leg.PastDailyUnitRev, leg.Currency));
+                else if (leg.HasPastMonthlyMatch)
+                    metrics.Add(string.Format(CultureInfo.InvariantCulture, "Geçmiş Ay ({0}): %{1:0} LF, {2:0} {3}", leg.PastMonthlyMatchedYm, leg.PastMonthlyAvgLfPct, leg.PastMonthlyAvgUnitRev, leg.Currency));
+                if (leg.HasForwardDailyMatch)
+                    metrics.Add(string.Format(CultureInfo.InvariantCulture, "İleri: %{0:0} LF ({1} boş)", leg.ForwardDailyLfPct, leg.ForwardDailyRemainingSeats));
+                else if (leg.HasForwardMonthlyMatch)
+                    metrics.Add(string.Format(CultureInfo.InvariantCulture, "İleri Ay: %{0:0} LF", leg.ForwardMonthlyAvgLfPct));
+                metrics.Add(leg.DisplacedRetailSeats > 0
+                    ? string.Format(CultureInfo.InvariantCulture, "İkame: {0} PAX", leg.DisplacedRetailSeats)
+                    : "İkame yok");
+
+                AppendRtbLine(_rtbWizardDetailCommentary,
+                    string.Format(CultureInfo.InvariantCulture, "   • [{0} • {1} ({2})]: {3}",
+                        leg.MarketSemiRoute, leg.FlightDateText, leg.RequestedDayOfWeekName, string.Join(" | ", metrics.ToArray())),
+                    Color.FromArgb(226, 232, 240), false, 8.4f);
+            }
+
+            // 3. GEÇMİŞ KIYAS & MANUEL REFERANS
+            AppendRtbLine(_rtbWizardDetailCommentary, "3. GEÇMİŞ KIYAS & MANUEL REFERANS", Color.FromArgb(56, 189, 248), true, 8.75f);
+            FareWizardAnalysisResult refLeg = legs.FirstOrDefault(x => x != null && !string.IsNullOrWhiteSpace(x.ManualReferenceAnchorNote));
+            if (refLeg != null)
+            {
+                AppendRtbLine(_rtbWizardDetailCommentary, "   • ⭐ Manuel Series Ref: " + refLeg.ManualReferenceAnchorNote, Color.FromArgb(252, 211, 77), true, 8.5f);
+
+                HashSet<string> seenRefKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                int shownManual = 0;
+                foreach (FareWizardAnalysisResult leg in legs)
                 {
-                    AppendRtbLine(_rtbWizardDetailCommentary, "", Color.White, false, 7f);
-                    AppendStyledLegCommentary(_rtbWizardDetailCommentary, leg);
+                    if (leg == null || leg.MatchedManualReferenceFares == null) continue;
+                    foreach (PastGivenGroupFareRow mg in leg.MatchedManualReferenceFares)
+                    {
+                        if (mg == null || shownManual >= 5) continue;
+                        string fullR = !string.IsNullOrWhiteSpace(mg.FullRequestRoutes) ? mg.FullRequestRoutes : mg.MarketSemiRoute;
+                        double totalFare = mg.JourneyBaseYrTotal > 0 ? mg.JourneyBaseYrTotal : mg.NetBaseYrUnitFare;
+                        string dedupKey = (mg.RequestNo ?? "") + "|" + (mg.AgencyName ?? "") + "|" + fullR + "|" + Math.Round(totalFare, 0).ToString(CultureInfo.InvariantCulture);
+                        if (!seenRefKeys.Add(dedupKey)) continue;
+                        shownManual++;
+                        AppendRtbLine(_rtbWizardDetailCommentary,
+                            string.Format(CultureInfo.InvariantCulture, "      ↳ [{0}] {1} | {2} | {3} PAX | Toplam Base+YR: {4:0} {5}",
+                                mg.FlightDateText, mg.AgencyName, fullR, mg.PaxCount, totalFare, mg.Currency),
+                            Color.FromArgb(254, 240, 138), false, 8f);
+                    }
                 }
+            }
+            else
+            {
+                AppendRtbLine(_rtbWizardDetailCommentary, "   • Manuel Series Ref: Bu parkurda yüklü manuel Series kaydı yok", Color.FromArgb(203, 213, 225), false, 8.4f);
+            }
+
+            int totalPoolMatches = legs.Sum(x => x != null && x.MatchedPastGivenFares != null ? x.MatchedPastGivenFares.Count : 0);
+            int totalDowMatches = legs.Sum(x => x != null ? x.PastDowGivenFaresCount : 0);
+            int totalFutMatches = legs.Sum(x => x != null && x.MatchedFutureGivenFares != null ? x.MatchedFutureGivenFares.Count : 0);
+            if (totalPoolMatches > 0 || totalDowMatches > 0 || totalFutMatches > 0)
+            {
+                AppendRtbLine(_rtbWizardDetailCommentary,
+                    string.Format(CultureInfo.InvariantCulture, "   • Havuz & DOW Kıyas: Genel Havuz {0} eşleşme | Aynı Gün (DOW) {1} talep | İleri Tarih {2} talep",
+                        totalPoolMatches, totalDowMatches, totalFutMatches),
+                    Color.FromArgb(203, 213, 225), false, 8.4f);
+            }
+
+            // 4. PEAK, BAYRAM & NOTLAR
+            AppendRtbLine(_rtbWizardDetailCommentary, "4. PEAK, BAYRAM & NOTLAR", Color.FromArgb(56, 189, 248), true, 8.75f);
+            List<string> rtWarnings = new List<string>();
+            foreach (FareWizardAnalysisResult leg in legs)
+            {
+                if (leg == null) continue;
+                if (leg.IsReligiousHolidayRequest && !string.IsNullOrWhiteSpace(leg.HolidayMovementPredictionNote))
+                {
+                    rtWarnings.Add(string.Format(CultureInfo.InvariantCulture, "[{0}] Bayram: {1} (Kıyas: {2})",
+                        leg.MarketSemiRoute, leg.HolidayMovementPredictionNote, leg.ShiftedPastHolidayWindowText));
+                }
+                else if (leg.PastCalendarDateWasHolidayWarning && !string.IsNullOrWhiteSpace(leg.PastCalendarDateHolidayWarningText))
+                {
+                    rtWarnings.Add(string.Format(CultureInfo.InvariantCulture, "[{0}] Bayram Kayması: {1}",
+                        leg.MarketSemiRoute, leg.PastCalendarDateHolidayWarningText));
+                }
+                if (leg.IsPeakDate && !string.IsNullOrWhiteSpace(leg.PeakReason))
+                {
+                    rtWarnings.Add(string.Format(CultureInfo.InvariantCulture, "[{0} {1}] Peak: {2}",
+                        leg.MarketSemiRoute, leg.FlightDateText, leg.PeakReason));
+                }
+                if (leg.HasForwardDailyMatch && leg.PostGroupProjectedLfPct > 100.0)
+                {
+                    rtWarnings.Add(string.Format(CultureInfo.InvariantCulture, "[{0}] Kritik Kapasite: Grup sonrası doluluk %{1:0}",
+                        leg.MarketSemiRoute, leg.PostGroupProjectedLfPct));
+                }
+            }
+
+            if (rtWarnings.Count == 0)
+            {
+                AppendRtbLine(_rtbWizardDetailCommentary, "   • Normal sezon — Peak, bayram kayması veya kapasite aşımı uyarısı yok.", Color.FromArgb(203, 213, 225), false, 8.4f);
+            }
+            else
+            {
+                foreach (string w in rtWarnings.Distinct(StringComparer.OrdinalIgnoreCase))
+                    AppendRtbLine(_rtbWizardDetailCommentary, "   • " + w, Color.FromArgb(252, 165, 165), true, 8.4f);
             }
 
             _rtbWizardDetailCommentary.SelectionStart = 0;
@@ -1055,8 +1176,9 @@ namespace FareWizard
             if (rtb == null || r == null) return;
 
             string header = string.Format(CultureInfo.InvariantCulture,
-                "SEFER #{0}  •  {1}  •  {2} ({3})  •  {4}  •  {5} PAX",
-                r.RowNumber, r.MarketSemiRoute, r.FlightDateText, r.RequestedDayOfWeekName, r.AgencyName, r.RequestedPax);
+                "BACAK #{0}  •  {1} (Talep: {2})  •  {3} ({4})  •  {5}  •  {6} PAX",
+                r.RowNumber, r.MarketSemiRoute, !string.IsNullOrWhiteSpace(r.FullJourneyRoutes) ? r.FullJourneyRoutes : r.MarketSemiRoute,
+                r.FlightDateText, r.RequestedDayOfWeekName, r.AgencyName, r.RequestedPax);
             AppendRtbLine(rtb, header, Color.White, true, 9.25f);
             AppendRtbLine(rtb, "──────────────────────────────────────────────────────────────────────────────────", Color.FromArgb(51, 82, 122), false, 8f);
 
@@ -1093,21 +1215,23 @@ namespace FareWizard
                     AppendRtbLine(rtb, "   " + trimmed, lineColor, lineBold, 8.5f);
                 }
 
-                // 3. bölümde eşleşen en ilgili 3 Manuel Series kaydını tek satırlık referans listesi olarak ekle
+                // 3. bölümde eşleşen en ilgili Manuel Series kayıtlarını Total Base+YR olarak göster
                 if (currentSection == 3 && trimmed.Contains("⭐ Manuel Series Ref:") &&
                     r.MatchedManualReferenceFares != null && r.MatchedManualReferenceFares.Count > 0)
                 {
-                    foreach (PastGivenGroupFareRow mg in r.MatchedManualReferenceFares.Take(4))
+                    HashSet<string> seenKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    int shown = 0;
+                    foreach (PastGivenGroupFareRow mg in r.MatchedManualReferenceFares)
                     {
-                        if (mg == null) continue;
-                        string jTxt = mg.JourneyBaseYrTotal > 0
-                            ? string.Format(CultureInfo.InvariantCulture, "Toplam Base+YR: {0:0} {1} (Bacak: {2:0} {1})", mg.JourneyBaseYrTotal, mg.Currency, mg.NetBaseYrUnitFare)
-                            : string.Format(CultureInfo.InvariantCulture, "Bacak Base+YR: {0:0} {1}", mg.NetBaseYrUnitFare, mg.Currency);
+                        if (mg == null || shown >= 4) continue;
+                        string fullR = !string.IsNullOrWhiteSpace(mg.FullRequestRoutes) ? mg.FullRequestRoutes : mg.MarketSemiRoute;
+                        double totFare = mg.JourneyBaseYrTotal > 0 ? mg.JourneyBaseYrTotal : mg.NetBaseYrUnitFare;
+                        string key = (mg.RequestNo ?? "") + "|" + (mg.AgencyName ?? "") + "|" + fullR + "|" + Math.Round(totFare, 0).ToString(CultureInfo.InvariantCulture);
+                        if (!seenKeys.Add(key)) continue;
+                        shown++;
                         AppendRtbLine(rtb,
-                            string.Format(CultureInfo.InvariantCulture, "      ↳ [{0}] {1} | {2} | {3} PAX | {4}",
-                                mg.FlightDateText, mg.AgencyName,
-                                !string.IsNullOrWhiteSpace(mg.FullRequestRoutes) ? mg.FullRequestRoutes : mg.MarketSemiRoute,
-                                mg.PaxCount, jTxt),
+                            string.Format(CultureInfo.InvariantCulture, "      ↳ [{0}] {1} | {2} | {3} PAX | Toplam Base+YR: {4:0} {5}",
+                                mg.FlightDateText, mg.AgencyName, fullR, mg.PaxCount, totFare, mg.Currency),
                             Color.FromArgb(254, 240, 138), false, 8f);
                     }
                 }
@@ -1732,9 +1856,9 @@ namespace FareWizard
 
                     if (MessageBox.Show(
                         "4 Sayfalık Karşılaştırmalı Grup Ücreti Çalışma Raporu başarıyla oluşturuldu:\n\n" +
-                        "• 1_Grup_Ucret_Calismasi (Semiroute Bacak Bazlı Analiz + Peak + Base+YR & Vergi Dahil Toplam)\n" +
-                        "• 2_Roundtrip_Onerilen_Ucretler (CDGESB-ESBCDG Gidiş-Dönüş Önerilen Ücretler)\n" +
-                        "• 3_Grup_Ucretleri_Havuzu (Tüm Parkurlar + 6=Seri / G=Hac-Umre / Münferit + Mil Prorasyonu + Base+YR)\n" +
+                        "• 1_Onerilen_Total_BaseYR (Önerilen Total Base+YR — Vergisiz)\n" +
+                        "• 2_Bacak_Bazli_Ucus_Analizi (Bacak Bazlı LF, Kapasite, DOW, Peak & Analiz Özeti)\n" +
+                        "• 3_Grup_Ucretleri_Havuzu (Manuel Series Referansları + Genel Havuz)\n" +
                         "• 4_Parkur_Performans_Ozeti\n\n" +
                         "Dosyayı şimdi açmak ister misiniz?",
                         "Excel Raporu Hazır", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
@@ -1757,9 +1881,9 @@ namespace FareWizard
                 if (rt != null)
                 {
                     string rtText = string.Format(CultureInfo.InvariantCulture,
-                        "{0}\t{1}\t{2}\t{3} PAX\tRoundtrip Base+YR LOW: {4:0} / HIGH: {5:0} {6}\tVergi: {7:0}$\tVergi Dahil LOW: {8:0} / HIGH: {9:0} {6}",
+                        "{0}\t{1}\t{2}\t{3} PAX\tTotal Base+YR (Vergisiz) LOW: {4:0} | HIGH: {5:0} {6}\tÖnerilen: {7:0} {6}",
                         rt.RefNo, rt.AgencyName, rt.RoundtripRouteCode, rt.PaxCount,
-                        rt.RoundtripLowBaseYr, rt.RoundtripHighBaseYr, rt.Currency, rt.TotalTaxUsd, rt.RoundtripLowTotalWithTax, rt.RoundtripHighTotalWithTax);
+                        rt.RoundtripLowBaseYr, rt.RoundtripHighBaseYr, rt.Currency, rt.RoundtripRecommendedBaseYr);
                     Clipboard.SetText(rtText);
                 }
                 return;
@@ -1771,11 +1895,14 @@ namespace FareWizard
             FareWizardAnalysisResult r = _lvWizardResults.SelectedItems[0].Tag as FareWizardAnalysisResult;
             if (r == null) return;
 
+            double jLow = r.JourneyLowBaseYr > 0 ? r.JourneyLowBaseYr : r.RecommendedLowBaseYr;
+            double jHigh = r.JourneyHighBaseYr > 0 ? r.JourneyHighBaseYr : r.RecommendedHighBaseYr;
+            double jPrim = r.JourneyPrimaryBaseYr > 0 ? r.JourneyPrimaryBaseYr : r.PrimaryRecommendedBaseYr;
             string text = string.Format(CultureInfo.InvariantCulture,
-                "{0}\t{1}\t{2}\t{3} PAX\tBase+YR LOW: {4:0} / HIGH: {5:0} {6}\tVergi: {7:0}$\tToplam LOW: {8:0} / HIGH: {9:0} {6}\t{10}",
-                r.AgencyName, r.MarketSemiRoute, r.FlightDateText, r.RequestedPax,
-                r.RecommendedLowBaseYr, r.RecommendedHighBaseYr, r.Currency, r.RouteTaxUsd, r.RecommendedLowTotalWithTax, r.RecommendedHighTotalWithTax,
-                r.YieldCommentary);
+                "{0}\t{1}\t{2}\t{3} PAX\tTotal Base+YR (Vergisiz) LOW: {4:0} | HIGH: {5:0} {6}\tÖnerilen: {7:0} {6}\t{8}",
+                r.AgencyName, !string.IsNullOrWhiteSpace(r.FullJourneyRoutes) ? r.FullJourneyRoutes : r.MarketSemiRoute,
+                r.FlightDateText, r.RequestedPax,
+                jLow, jHigh, r.Currency, jPrim, r.YieldCommentary);
             Clipboard.SetText(text);
         }
 

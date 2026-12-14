@@ -396,15 +396,30 @@ namespace FareWizard
             if (_lvWizardResults != null) _lvWizardResults.Visible = (mode == 0);
             if (_lvWizardRoundtripResults != null) _lvWizardRoundtripResults.Visible = (mode == 1);
 
-            if (_btnWizViewSemiRoute != null)
-            {
-                _btnWizViewSemiRoute.BackColor = (mode == 0) ? BrandNavy : Color.White;
-                _btnWizViewSemiRoute.ForeColor = (mode == 0) ? Color.White : BrandNavy;
-            }
             if (_btnWizViewRoundtrip != null)
             {
-                _btnWizViewRoundtrip.BackColor = (mode == 1) ? Color.FromArgb(14, 116, 144) : Color.White;
+                _btnWizViewRoundtrip.BackColor = (mode == 1) ? BrandNavy : Color.White;
                 _btnWizViewRoundtrip.ForeColor = (mode == 1) ? Color.White : BrandNavy;
+            }
+            if (_btnWizViewSemiRoute != null)
+            {
+                _btnWizViewSemiRoute.BackColor = (mode == 0) ? Color.FromArgb(14, 116, 144) : Color.White;
+                _btnWizViewSemiRoute.ForeColor = (mode == 0) ? Color.White : BrandNavy;
+            }
+
+            if (mode == 1 && _lvWizardRoundtripResults != null && _lvWizardRoundtripResults.Items.Count > 0)
+            {
+                if (_lvWizardRoundtripResults.SelectedItems.Count == 0)
+                    _lvWizardRoundtripResults.Items[0].Selected = true;
+                else
+                    LvWizardRoundtripResults_SelectedIndexChanged(_lvWizardRoundtripResults, EventArgs.Empty);
+            }
+            else if (mode == 0 && _lvWizardResults != null && _lvWizardResults.Items.Count > 0)
+            {
+                if (_lvWizardResults.SelectedItems.Count == 0)
+                    _lvWizardResults.Items[0].Selected = true;
+                else
+                    LvWizardResults_SelectedIndexChanged(_lvWizardResults, EventArgs.Empty);
             }
         }
 
@@ -923,7 +938,7 @@ namespace FareWizard
             kpi1.Controls.Add(_lblWizKpiReqCount);
 
             Panel kpi2 = CreateKpiCard(new Padding(6, 0, 6, 0), out acc2, Color.FromArgb(22, 163, 74));
-            kpi2.Controls.Add(new Label { Text = "ORT. ÖNERİLEN (LOW / HIGH Base+YR)", Location = new Point(14, 8), AutoSize = true, Font = new Font("Segoe UI", 7.25f, FontStyle.Bold), ForeColor = BrandTextMuted });
+            kpi2.Controls.Add(new Label { Text = "ORT. TOTAL Base+YR (VERGİSİZ)", Location = new Point(14, 8), AutoSize = true, Font = new Font("Segoe UI", 7.25f, FontStyle.Bold), ForeColor = BrandTextMuted });
             _lblWizKpiAvgFare = new Label { Text = "- USD", Location = new Point(14, 27), AutoSize = true, Font = new Font("Segoe UI", 9.5f, FontStyle.Bold), ForeColor = Color.FromArgb(14, 98, 45) };
             kpi2.Controls.Add(_lblWizKpiAvgFare);
 
@@ -953,10 +968,10 @@ namespace FareWizard
                 BackColor = Color.Transparent
             };
 
-            // Üst Bölmeli Kart: Semiroute & Roundtrip Tabloları
+            // Üst Bölmeli Kart: Total Base+YR (Vergisiz) Önerilen Ücretler & Bacak Bazlı Uçuş Analizi
             Panel cardGrid = CreateStyledCard(DockStyle.Fill, 320);
             AddCardHeaderWithMultiActions(cardGrid,
-                "📊 GRUP ÜCRETİ ÇALIŞMA TABLOSU (Base+YR & VERGİ DAHİL TOPLAM)",
+                "📊 GRUP ÜCRETİ ÇALIŞMA TABLOSU (TOTAL Base+YR — VERGİSİZ)",
                 false,
                 new KeyValuePair<string, EventHandler>[]
                 {
@@ -968,7 +983,7 @@ namespace FareWizard
                     new KeyValuePair<string, EventHandler>("📋 Kopyala", (s, e) => CopySelectedWizardResultToClipboard())
                 });
 
-            // Görünüm Seçici Bar (Semiroute Bacak Bazlı vs Roundtrip CDGESB-ESBCDG Önerilen Ücretler)
+            // Görünüm Seçici Bar (1. Total Base+YR Önerilen Ücretler vs 2. Bacak Bazlı Uçuş Analizi)
             Panel viewSwitchBar = new Panel
             {
                 Dock = DockStyle.Top,
@@ -977,26 +992,12 @@ namespace FareWizard
                 Padding = new Padding(8, 4, 8, 4)
             };
 
-            _btnWizViewSemiRoute = new Button
-            {
-                Text = "✈ 1. Semiroute (Bacak Bazlı) Analiz Tablosu",
-                UseMnemonic = false,
-                Location = new Point(8, 4),
-                Size = new Size(275, 26),
-                FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 8f, FontStyle.Bold),
-                Cursor = Cursors.Hand
-            };
-            _btnWizViewSemiRoute.FlatAppearance.BorderSize = 1;
-            _btnWizViewSemiRoute.FlatAppearance.BorderColor = BrandSky;
-            _btnWizViewSemiRoute.Click += (s, e) => SwitchWizardGridViewMode(0);
-
             _btnWizViewRoundtrip = new Button
             {
-                Text = "🔄 2. Roundtrip (CDGESB-ESBCDG) Önerilen Ücretler",
+                Text = "💰 1. Önerilen Total Base+YR (Vergisiz)",
                 UseMnemonic = false,
-                Location = new Point(289, 4),
-                Size = new Size(315, 26),
+                Location = new Point(8, 4),
+                Size = new Size(285, 26),
                 FlatStyle = FlatStyle.Flat,
                 Font = new Font("Segoe UI", 8f, FontStyle.Bold),
                 Cursor = Cursors.Hand
@@ -1005,21 +1006,35 @@ namespace FareWizard
             _btnWizViewRoundtrip.FlatAppearance.BorderColor = BrandSky;
             _btnWizViewRoundtrip.Click += (s, e) => SwitchWizardGridViewMode(1);
 
+            _btnWizViewSemiRoute = new Button
+            {
+                Text = "✈ 2. Bacak Bazlı Uçuş Analizi (LF & Kapasite)",
+                UseMnemonic = false,
+                Location = new Point(299, 4),
+                Size = new Size(290, 26),
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 8f, FontStyle.Bold),
+                Cursor = Cursors.Hand
+            };
+            _btnWizViewSemiRoute.FlatAppearance.BorderSize = 1;
+            _btnWizViewSemiRoute.FlatAppearance.BorderColor = BrandSky;
+            _btnWizViewSemiRoute.Click += (s, e) => SwitchWizardGridViewMode(0);
+
             Label lblViewHint = new Label
             {
-                Text = "💡 Aynı sayfada hem bacak bazlı (Semiroute) hem Gidiş-Dönüş birleşik (Roundtrip) ücretleri görüntüleyebilirsiniz.",
+                Text = "💡 Öneriler bacaklara bölünmeden Total Base+YR (vergisiz) olarak verilir; bacak LF/kapasite detayını 2. görünümden inceleyebilirsiniz.",
                 UseMnemonic = false,
-                Location = new Point(614, 8),
+                Location = new Point(598, 8),
                 AutoSize = true,
                 Font = new Font("Segoe UI", 7.5f, FontStyle.Italic),
                 ForeColor = BrandTextMuted
             };
 
-            viewSwitchBar.Controls.Add(_btnWizViewSemiRoute);
             viewSwitchBar.Controls.Add(_btnWizViewRoundtrip);
+            viewSwitchBar.Controls.Add(_btnWizViewSemiRoute);
             viewSwitchBar.Controls.Add(lblViewHint);
 
-            // Tablo 1: Semiroute (Bacak Bazlı) Analiz ListView
+            // Tablo 2: Bacak Bazlı Uçuş Analizi (LF & Kapasite Detayı + Talep Total Base+YR)
             _lvWizardResults = new ListView
             {
                 Dock = DockStyle.Fill,
@@ -1028,6 +1043,7 @@ namespace FareWizard
                 GridLines = true,
                 HideSelection = false,
                 BorderStyle = BorderStyle.None,
+                Visible = false,
                 Font = new Font("Segoe UI", 8.25f, FontStyle.Regular)
             };
             _lvWizardResults.Columns.Add("#", 34);
@@ -1044,13 +1060,12 @@ namespace FareWizard
             _lvWizardResults.Columns.Add("Geçmiş Verilen Ücretler (Aynı Gün/Ay)", 215);
             _lvWizardResults.Columns.Add("Geçen Sene Aynı Gün (DOW) Verilen", 225);
             _lvWizardResults.Columns.Add("İleri Tarih Verilenler (Havuz)", 195);
-            _lvWizardResults.Columns.Add("Önerilen LOW / HIGH Base+YR", 155);
-            _lvWizardResults.Columns.Add("Vergi ($)", 75);
-            _lvWizardResults.Columns.Add("Vergi Dahil LOW / HIGH", 160);
+            _lvWizardResults.Columns.Add("Talep TOTAL Base+YR (LOW / HIGH)", 180);
+            _lvWizardResults.Columns.Add("Önerilen Ana Base+YR", 130);
 
             _lvWizardResults.SelectedIndexChanged += LvWizardResults_SelectedIndexChanged;
 
-            // Tablo 2: Roundtrip (Gidiş-Dönüş: CDGESB-ESBCDG) Önerilen Ücretler ListView
+            // Tablo 1 (Varsayılan): Total Base+YR (Vergisiz) Önerilen Ücretler ListView
             _lvWizardRoundtripResults = new ListView
             {
                 Dock = DockStyle.Fill,
@@ -1059,23 +1074,21 @@ namespace FareWizard
                 GridLines = true,
                 HideSelection = false,
                 BorderStyle = BorderStyle.None,
-                Visible = false,
+                Visible = true,
                 Font = new Font("Segoe UI", 8.25f, FontStyle.Regular)
             };
             _lvWizardRoundtripResults.Columns.Add("#", 34);
-            _lvWizardRoundtripResults.Columns.Add("Talep No", 100);
-            _lvWizardRoundtripResults.Columns.Add("Acente Adı", 145);
-            _lvWizardRoundtripResults.Columns.Add("Roundtrip Kodu", 135);
-            _lvWizardRoundtripResults.Columns.Add("Tüm Parkurlar (Gidiş ➔ Dönüş)", 175);
+            _lvWizardRoundtripResults.Columns.Add("Talep No", 95);
+            _lvWizardRoundtripResults.Columns.Add("Acente Adı", 150);
+            _lvWizardRoundtripResults.Columns.Add("Parkur Kodu", 130);
+            _lvWizardRoundtripResults.Columns.Add("Tüm Parkurlar (Gidiş ➔ Dönüş)", 180);
             _lvWizardRoundtripResults.Columns.Add("Gidiş Tarihi", 90);
             _lvWizardRoundtripResults.Columns.Add("Dönüş Tarihi", 90);
-            _lvWizardRoundtripResults.Columns.Add("PAX", 60);
-            _lvWizardRoundtripResults.Columns.Add("Peak Durumu", 140);
-            _lvWizardRoundtripResults.Columns.Add("Gidiş (LOW / HIGH)", 125);
-            _lvWizardRoundtripResults.Columns.Add("Dönüş (LOW / HIGH)", 125);
-            _lvWizardRoundtripResults.Columns.Add("RT ÖNERİLEN (LOW / HIGH Base+YR)", 175);
-            _lvWizardRoundtripResults.Columns.Add("Toplam Vergi ($)", 100);
-            _lvWizardRoundtripResults.Columns.Add("RT VERGİ DAHİL (LOW / HIGH)", 175);
+            _lvWizardRoundtripResults.Columns.Add("PAX", 55);
+            _lvWizardRoundtripResults.Columns.Add("Peak / Bayram Durumu", 150);
+            _lvWizardRoundtripResults.Columns.Add("ÖNERİLEN TOTAL Base+YR (LOW / HIGH)", 195);
+            _lvWizardRoundtripResults.Columns.Add("Önerilen Ana Base+YR", 130);
+            _lvWizardRoundtripResults.Columns.Add("Kaynak / Referans", 220);
 
             _lvWizardRoundtripResults.SelectedIndexChanged += LvWizardRoundtripResults_SelectedIndexChanged;
 
@@ -1085,17 +1098,17 @@ namespace FareWizard
                 Padding = new Padding(1, 31, 1, 1),
                 BackColor = Color.White
             };
-            gridContainer.Controls.Add(_lvWizardResults);
             gridContainer.Controls.Add(_lvWizardRoundtripResults);
+            gridContainer.Controls.Add(_lvWizardResults);
             gridContainer.Controls.Add(viewSwitchBar);
             cardGrid.Controls.Add(gridContainer);
             _splitWizRight.Panel1.Controls.Add(cardGrid);
 
-            SwitchWizardGridViewMode(0);
+            SwitchWizardGridViewMode(1);
 
-            // Alt Bölmeli Kart: Seçili Talebin Detaylı Yield Management Yorumu + Geçmiş vs İleri Tarih Verilen Ücretler + Vergisiz Base+YR vs Toplam
+            // Alt Bölmeli Kart: Seçili Talebin 4 Bloklu Kısa Analizi (Total Base+YR Vergisiz)
             Panel cardDetail = CreateStyledCard(DockStyle.Fill, 185);
-            AddCardHeader(cardDetail, "🧠 SEÇİLİ TALEP ANALİZİ: VERGİSİZ (Base+YR) vs VERGİ DAHİL TOPLAM • GEÇMİŞ & İLERİ TARİHLİ VERİLEN ÜCRETLER (6=Seri / G=Hac-Umre / Münferit)", true);
+            AddCardHeader(cardDetail, "🧠 SEÇİLİ TALEP ANALİZİ (TOTAL Base+YR VERGİSİZ • KAPASİTE & DOLULUK • GEÇMİŞ & MANUEL SERIES REFERANSI • PEAK/BAYRAM)", true);
 
             _rtbWizardDetailCommentary = new RichTextBox
             {
@@ -1105,10 +1118,10 @@ namespace FareWizard
                 BackColor = BrandNavyDark,
                 ForeColor = Color.FromArgb(225, 238, 255),
                 Font = new Font("Consolas", 9.0f, FontStyle.Regular),
-                Text = "🧙‍♂️ Grup Ücreti Çalışma Sihirbazı hazır.\n" +
-                       "• Sol panelden Geçmiş Uçuş Raporu, İleri Tarihli Uçuş Raporu ve Acente Talep Excel'ini yükleyebilirsiniz.\n" +
-                       "• Üstteki görünüm butonlarıyla aynı sayfada hem '✈ Semiroute (Bacak Bazlı)' hem de '🔄 Roundtrip (CDGESB-ESBCDG) Önerilen Ücretler' tablosunu inceleyebilirsiniz.\n" +
-                       "• '📝 Talep Listesini Doldur (Base+YR)' butonuyla yüklediğiniz talep Excel'inin Base+YR sütununu otomatik doldurabilir; analizleri Word (.docx), PDF (.pdf) ve Excel (.xlsx) olarak indirebilirsiniz."
+                Text = "🧙‍♂️ Fare Wizard hazır.\n" +
+                       "• Sol panelden Geçmiş/İleri Uçuş Raporlarını, Eski Talepler (Pusula Series) Excel'ini ve yeni Acente Taleplerini yükleyin.\n" +
+                       "• Öneriler bacaklara bölünmeden doğrudan Total Base+YR (vergisiz) olarak hesaplanır; bacak bazlı LF/kapasite detayını '2. Bacak Bazlı Uçuş Analizi' görünümünden inceleyebilirsiniz.\n" +
+                       "• '📝 Talep Listesini Doldur (Base+YR)' ile talep Excel'inin Base+YR sütununu otomatik doldurabilir; Word (.docx), PDF (.pdf) ve Excel (.xlsx) raporu alabilirsiniz."
             };
 
             Panel detailContainer = new Panel

@@ -504,7 +504,27 @@ namespace FareWizard
             if (list == null || list.Count < 2)
                 return;
 
-            // Sadece tek bacaklı (kendi JourneyGroupId'sinde tek başına olan) satırları kontrol et
+            // 1. Önce aynı Talep No (RefNo) ile ayrı satırlarda verilen bacakları tek yolculuk altında birleştir
+            var refGroups = list
+                .Where(x => x != null && !string.IsNullOrWhiteSpace(x.RefNo) && !x.RefNo.Trim().StartsWith("REQ-", StringComparison.OrdinalIgnoreCase))
+                .GroupBy(x => x.RefNo.Trim(), StringComparer.OrdinalIgnoreCase)
+                .Where(g => g.Count() >= 2)
+                .ToList();
+
+            foreach (var rg in refGroups)
+            {
+                List<AgencyFareRequestInput> rItems = rg.ToList();
+                int sharedId = rItems[0].JourneyGroupId;
+                string fullCombined = string.Join(" ➔ ", rItems.Select(x => x.MarketSemiRoute).ToArray());
+                for (int ri = 0; ri < rItems.Count; ri++)
+                {
+                    rItems[ri].JourneyGroupId = sharedId;
+                    rItems[ri].FullJourneyRoutes = fullCombined;
+                    rItems[ri].LegDirection = ri == 0 ? "Gidiş" : (ri == rItems.Count - 1 ? "Dönüş" : "Aktarma");
+                }
+            }
+
+            // 2. Sadece tek bacaklı (kendi JourneyGroupId'sinde tek başına olan) ardışık ters/aktarmalı satırları eşleştir
             Dictionary<int, int> groupCounts = new Dictionary<int, int>();
             foreach (AgencyFareRequestInput item in list)
             {

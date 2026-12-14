@@ -400,17 +400,25 @@ namespace FareWizard
                 double rtLowBaseYr = Math.Round(legs.Sum(x => x.RecommendedLowBaseYr > 0 ? x.RecommendedLowBaseYr : x.PrimaryRecommendedBaseYr), 0, MidpointRounding.AwayFromZero);
                 double rtHighBaseYr = Math.Round(legs.Sum(x => x.RecommendedHighBaseYr > 0 ? x.RecommendedHighBaseYr : (x.Tier2Fare ?? x.PrimaryRecommendedBaseYr)), 0, MidpointRounding.AwayFromZero);
                 double rtTier1BaseYr = rtLowBaseYr;
-                double rtRecBaseYr = rtLowBaseYr;
+                double rtRecBaseYr = Math.Round(legs.Sum(x => x.PrimaryRecommendedBaseYr > 0 ? x.PrimaryRecommendedBaseYr : x.RecommendedLowBaseYr), 0, MidpointRounding.AwayFromZero);
+                if (rtRecBaseYr < rtLowBaseYr) rtRecBaseYr = rtLowBaseYr;
+                if (rtHighBaseYr < rtLowBaseYr) rtHighBaseYr = rtLowBaseYr;
                 double rtTier3BaseYr = rtHighBaseYr;
                 double totTax = Math.Round(legs.Sum(x => x.RouteTaxUsd), 0, MidpointRounding.AwayFromZero);
                 double rtLowTotal = Math.Round(rtLowBaseYr + totTax, 0, MidpointRounding.AwayFromZero);
                 double rtHighTotal = Math.Round(rtHighBaseYr + totTax, 0, MidpointRounding.AwayFromZero);
-                double rtRecTotal = rtLowTotal;
+                double rtRecTotal = Math.Round(rtRecBaseYr + totTax, 0, MidpointRounding.AwayFromZero);
 
                 bool hasPeak = legs.Any(x => x.IsPeakDate);
                 string peakSum = hasPeak
                     ? string.Join(" | ", legs.Where(x => x.IsPeakDate).Select(x => x.MarketSemiRoute + ": " + x.PeakReason).Distinct().ToArray())
                     : "Normal Sezon";
+
+                FareWizardAnalysisResult manualLeg = legs.FirstOrDefault(x => x.UsedManualReferenceAnchor);
+                bool usedManual = manualLeg != null;
+                string manualSummary = usedManual
+                    ? string.Format(CultureInfo.InvariantCulture, "⭐ Manuel Ref ({0}, {1})", manualLeg.ManualReferenceMatchScope, manualLeg.ManualReferenceYoYAppliedText)
+                    : (legs.Any(x => x.DisplacedRetailSeats > 0) ? "Yield İkame Modeli" : "Yield Kapasite Modeli");
 
                 string outRouteText = outLegs.Count > 0 ? string.Join("+", outLegs.Select(x => x.MarketSemiRoute).ToArray()) : "-";
                 string outDateText = outLegs.Count > 0 ? outLegs[0].FlightDateText : "-";
@@ -435,6 +443,8 @@ namespace FareWizard
                     TotalMiles = legs.Sum(x => x.RouteMiles),
                     HasPeakLeg = hasPeak,
                     PeakSummary = peakSum,
+                    UsedManualReferenceAnchor = usedManual,
+                    ManualReferenceSummary = manualSummary,
                     OutboundBaseYr = outBaseYr,
                     OutboundLowBaseYr = outLowBaseYr,
                     OutboundHighBaseYr = outHighBaseYr,
@@ -455,9 +465,9 @@ namespace FareWizard
                     RoundtripHighTotalWithTax = rtHighTotal,
                     RoundtripRecommendedTotalWithTax = rtRecTotal,
                     Currency = first.Currency,
-                    StrategySummary = legs.Count > 1
-                        ? string.Format(CultureInfo.InvariantCulture, "{0} Bacak Birleşik (LOW: {1:0} / HIGH: {2:0} Base+YR + {3:0}$ Vergi = LOW {4:0} / HIGH {5:0} {6})", legs.Count, rtLowBaseYr, rtHighBaseYr, totTax, rtLowTotal, rtHighTotal, first.Currency)
-                        : string.Format(CultureInfo.InvariantCulture, "Tek Yön (LOW: {0:0} / HIGH: {1:0} Base+YR + {2:0}$ Vergi = LOW {3:0} / HIGH {4:0} {5})", rtLowBaseYr, rtHighBaseYr, totTax, rtLowTotal, rtHighTotal, first.Currency),
+                    StrategySummary = string.Format(CultureInfo.InvariantCulture,
+                        "Total Base+YR (Vergisiz): LOW {0:0} | HIGH {1:0} {2} (Önerilen: {3:0} {2}) • {4}",
+                        rtLowBaseYr, rtHighBaseYr, first.Currency, rtRecBaseYr, manualSummary),
                     LegResults = legs
                 });
             }
@@ -664,18 +674,22 @@ namespace FareWizard
             // =================================================================
             // 1. ÖNERİLEN ÜCRET
             // =================================================================
+            double showLow = r.JourneyLowBaseYr > 0 ? r.JourneyLowBaseYr : r.RecommendedLowBaseYr;
+            double showHigh = r.JourneyHighBaseYr > 0 ? r.JourneyHighBaseYr : r.RecommendedHighBaseYr;
+            double showPrimary = r.JourneyPrimaryBaseYr > 0 ? r.JourneyPrimaryBaseYr : (r.PrimaryRecommendedBaseYr > 0 ? r.PrimaryRecommendedBaseYr : showLow);
+            string routeFull = !string.IsNullOrWhiteSpace(r.FullJourneyRoutes) ? r.FullJourneyRoutes : r.MarketSemiRoute;
+
             lines.Add("1. ÖNERİLEN ÜCRET");
             lines.Add(string.Format(CultureInfo.InvariantCulture,
-                "   • Base+YR (Vergisiz): LOW {0:0} {2} | HIGH {1:0} {2} (Önerilen: {3:0} {2})",
-                r.RecommendedLowBaseYr, r.RecommendedHighBaseYr, cur,
-                r.PrimaryRecommendedBaseYr > 0 ? r.PrimaryRecommendedBaseYr : r.RecommendedLowBaseYr));
+                "   • Total Base+YR (Vergisiz): LOW {0:0} {2} | HIGH {1:0} {2} (Önerilen: {3:0} {2})",
+                showLow, showHigh, cur, showPrimary));
 
             string sourceTag = r.UsedManualReferenceAnchor
                 ? string.Format(CultureInfo.InvariantCulture, "Manuel Series Ref ({0}, {1})", r.ManualReferenceMatchScope, r.ManualReferenceYoYAppliedText)
                 : (r.DisplacedRetailSeats > 0 ? "Yield İkame Modeli" : "Yield Kapasite Modeli");
             lines.Add(string.Format(CultureInfo.InvariantCulture,
-                "   • Vergi Dahil Toplam: LOW {0:0} {2} | HIGH {1:0} {2} (Vergi: +{3:0} USD) — Kaynak: {4}",
-                r.RecommendedLowTotalWithTax, r.RecommendedHighTotalWithTax, cur, r.RouteTaxUsd, sourceTag));
+                "   • Parkur: {0} ({1} bacak) — Kaynak: {2}",
+                routeFull, Math.Max(1, r.JourneyLegCount), sourceTag));
 
             // =================================================================
             // 2. KAPASİTE & DOLULUK
@@ -883,8 +897,8 @@ namespace FareWizard
                 WriteZipText(zip, "xl/workbook.xml", BuildWizardWorkbookXml());
                 WriteZipText(zip, "xl/_rels/workbook.xml.rels", BuildWizardWorkbookRelsXml());
                 WriteZipText(zip, "xl/styles.xml", BuildWizardStylesXml());
-                WriteZipText(zip, "xl/worksheets/sheet1.xml", BuildSheet1WizardAnalysisXml(safeResults));
-                WriteZipText(zip, "xl/worksheets/sheet2.xml", BuildSheetRoundtripSummariesXml(rtSummaries));
+                WriteZipText(zip, "xl/worksheets/sheet1.xml", BuildSheetRoundtripSummariesXml(rtSummaries));
+                WriteZipText(zip, "xl/worksheets/sheet2.xml", BuildSheet1WizardAnalysisXml(safeResults));
                 WriteZipText(zip, "xl/worksheets/sheet3.xml", BuildSheet2PastGivenFaresXml(safeResults, allPastGivenFares ?? new List<PastGivenGroupFareRow>()));
                 WriteZipText(zip, "xl/worksheets/sheet4.xml", BuildSheet3RouteComparisonXml(pastFlights ?? new List<CompanyFlightMetricRow>(), forwardFlights ?? new List<CompanyFlightMetricRow>()));
             }
@@ -928,8 +942,8 @@ namespace FareWizard
             return @"<?xml version=""1.0"" encoding=""UTF-8"" standalone=""yes""?>
 <workbook xmlns=""http://schemas.openxmlformats.org/spreadsheetml/2006/main"" xmlns:r=""http://schemas.openxmlformats.org/officeDocument/2006/relationships"">
   <sheets>
-    <sheet name=""1_Grup_Ucret_Calismasi"" sheetId=""1"" r:id=""rId1""/>
-    <sheet name=""2_Roundtrip_Onerilen_Ucretler"" sheetId=""2"" r:id=""rId2""/>
+    <sheet name=""1_Onerilen_Total_BaseYR"" sheetId=""1"" r:id=""rId1""/>
+    <sheet name=""2_Bacak_Bazli_Ucus_Analizi"" sheetId=""2"" r:id=""rId2""/>
     <sheet name=""3_Grup_Ucretleri_Havuzu"" sheetId=""3"" r:id=""rId3""/>
     <sheet name=""4_Parkur_Performans_Ozeti"" sheetId=""4"" r:id=""rId4""/>
   </sheets>
@@ -1013,24 +1027,17 @@ namespace FareWizard
                 "Sıra",
                 "Talep No",
                 "Acente Adı",
-                "Roundtrip Parkur Kodu",
+                "Parkur Kodu",
                 "Tüm Parkurlar (Gidiş ➔ Dönüş)",
-                "Gidiş Parkuru",
                 "Gidiş Tarihi",
-                "Dönüş Parkuru",
                 "Dönüş Tarihi",
                 "PAX",
-                "Peak Durumu",
-                "Gidiş LOW Base+YR",
-                "Gidiş HIGH Base+YR",
-                "Dönüş LOW Base+YR",
-                "Dönüş HIGH Base+YR",
-                "ROUNDTRIP LOW Base+YR",
-                "ROUNDTRIP HIGH Base+YR",
-                "Toplam Vergi (USD)",
-                "ROUNDTRIP VERGİ DAHİL LOW",
-                "ROUNDTRIP VERGİ DAHİL HIGH",
-                "Para Birimi"
+                "Peak / Bayram Durumu",
+                "ÖNERİLEN TOTAL Base+YR (LOW)",
+                "ÖNERİLEN TOTAL Base+YR (HIGH)",
+                "ÖNERİLEN ANA Base+YR (Vergisiz)",
+                "Para Birimi",
+                "Fiyat Kaynağı / Referans"
             };
 
             StringBuilder sb = new StringBuilder();
@@ -1040,9 +1047,11 @@ namespace FareWizard
   <cols>
     <col min=""1"" max=""2"" width=""12""/>
     <col min=""3"" max=""5"" width=""24""/>
-    <col min=""6"" max=""10"" width=""16""/>
-    <col min=""11"" max=""11"" width=""26""/>
-    <col min=""12"" max=""21"" width=""22""/>
+    <col min=""6"" max=""8"" width=""14""/>
+    <col min=""9"" max=""9"" width=""26""/>
+    <col min=""10"" max=""12"" width=""24""/>
+    <col min=""13"" max=""13"" width=""12""/>
+    <col min=""14"" max=""14"" width=""34""/>
   </cols>
   <sheetData>");
 
@@ -1061,22 +1070,15 @@ namespace FareWizard
                 AppendInlineCell(sb, rNum, 2, s.AgencyName, 2);
                 AppendInlineCell(sb, rNum, 3, s.RoundtripRouteCode, 6);
                 AppendInlineCell(sb, rNum, 4, s.FormattedItinerary, 2);
-                AppendInlineCell(sb, rNum, 5, s.OutboundRoute, 2);
-                AppendInlineCell(sb, rNum, 6, s.OutboundDateText, 2);
-                AppendInlineCell(sb, rNum, 7, s.InboundRoute, 2);
-                AppendInlineCell(sb, rNum, 8, s.InboundDateText, 2);
-                AppendNumberCell(sb, rNum, 9, s.PaxCount, 6);
-                AppendInlineCell(sb, rNum, 10, s.PeakSummary, s.HasPeakLeg ? 5 : 2);
-                AppendNumberCell(sb, rNum, 11, s.OutboundLowBaseYr, 2);
-                AppendNumberCell(sb, rNum, 12, s.OutboundHighBaseYr, 2);
-                AppendNumberCell(sb, rNum, 13, s.InboundLowBaseYr, 2);
-                AppendNumberCell(sb, rNum, 14, s.InboundHighBaseYr, 2);
-                AppendNumberCell(sb, rNum, 15, s.RoundtripLowBaseYr, 3);
-                AppendNumberCell(sb, rNum, 16, s.RoundtripHighBaseYr, 3);
-                AppendNumberCell(sb, rNum, 17, s.TotalTaxUsd, 2);
-                AppendNumberCell(sb, rNum, 18, s.RoundtripLowTotalWithTax, 3);
-                AppendNumberCell(sb, rNum, 19, s.RoundtripHighTotalWithTax, 3);
-                AppendInlineCell(sb, rNum, 20, s.Currency, 2);
+                AppendInlineCell(sb, rNum, 5, s.OutboundDateText, 2);
+                AppendInlineCell(sb, rNum, 6, s.InboundDateText, 2);
+                AppendNumberCell(sb, rNum, 7, s.PaxCount, 6);
+                AppendInlineCell(sb, rNum, 8, s.PeakSummary, s.HasPeakLeg ? 5 : 2);
+                AppendNumberCell(sb, rNum, 9, s.RoundtripLowBaseYr, 3);
+                AppendNumberCell(sb, rNum, 10, s.RoundtripHighBaseYr, 3);
+                AppendNumberCell(sb, rNum, 11, s.RoundtripRecommendedBaseYr, 3);
+                AppendInlineCell(sb, rNum, 12, s.Currency, 2);
+                AppendInlineCell(sb, rNum, 13, !string.IsNullOrWhiteSpace(s.ManualReferenceSummary) ? s.ManualReferenceSummary : "Yield Modeli", s.UsedManualReferenceAnchor ? 4 : 2);
                 sb.Append("</row>");
             }
 
@@ -1092,7 +1094,7 @@ namespace FareWizard
                 "Sıra",
                 "Talep No",
                 "Acente Adı",
-                "Parkur (MARKET_SEMIROUTE)",
+                "Bacak Parkuru (MARKET_SEMIROUTE)",
                 "Tüm Parkurlar",
                 "Talep Tarihi (FLIGHT_YMD)",
                 "Haftanın Günü (DOW)",
@@ -1114,13 +1116,12 @@ namespace FareWizard
                 "Geçmiş Tarihli Verilen Acente Ücretleri (Aynı Gün/Ay)",
                 "Geçen Sene Aynı Haftanın Günü (DOW) Verilen Ücretler",
                 "Ramazan/Kurban Bayramı Tahmini & Kaydırılmış Bayram Kıyaslaması",
-                "İleri Tarihli Verilen Acente Ücretleri (Toplam & Base+YR)",
-                "ÖNERİLEN LOW Base+YR",
-                "ÖNERİLEN HIGH Base+YR",
-                "Parkur Vergisi (USD)",
-                "VERGİ DAHİL LOW TOPLAM",
-                "VERGİ DAHİL HIGH TOPLAM",
-                "Detaylı Yield Management Analiz Yorumu"
+                "İleri Tarihli Verilen Acente Ücretleri",
+                "TALEP TOTAL Base+YR (LOW - Vergisiz)",
+                "TALEP TOTAL Base+YR (HIGH - Vergisiz)",
+                "TALEP ÖNERİLEN ANA Base+YR (Vergisiz)",
+                "Para Birimi",
+                "Detaylı Analiz Özeti (4 Blok)"
             };
 
             StringBuilder sb = new StringBuilder();
@@ -1133,8 +1134,8 @@ namespace FareWizard
     <col min=""6"" max=""11"" width=""16""/>
     <col min=""12"" max=""21"" width=""18""/>
     <col min=""22"" max=""26"" width=""42""/>
-    <col min=""27"" max=""31"" width=""22""/>
-    <col min=""32"" max=""32"" width=""95""/>
+    <col min=""27"" max=""30"" width=""22""/>
+    <col min=""31"" max=""31"" width=""95""/>
   </cols>
   <sheetData>");
 
@@ -1158,6 +1159,10 @@ namespace FareWizard
                         ? r.PastHolidayGivenFaresSummary
                         : r.HolidayMovementPredictionNote)
                     : (r.PastCalendarDateWasHolidayWarning ? r.PastCalendarDateHolidayWarningText : "-");
+
+                double jLow = r.JourneyLowBaseYr > 0 ? r.JourneyLowBaseYr : r.RecommendedLowBaseYr;
+                double jHigh = r.JourneyHighBaseYr > 0 ? r.JourneyHighBaseYr : r.RecommendedHighBaseYr;
+                double jPrim = r.JourneyPrimaryBaseYr > 0 ? r.JourneyPrimaryBaseYr : r.PrimaryRecommendedBaseYr;
 
                 sb.AppendFormat(CultureInfo.InvariantCulture, @"<row r=""{0}"" ht=""22"" customHeight=""1"">", rNum);
                 AppendNumberCell(sb, rNum, 0, r.RowNumber, 2);
@@ -1216,12 +1221,11 @@ namespace FareWizard
                 AppendInlineCell(sb, rNum, 23, r.PastDowGivenFaresSummary, 6);
                 AppendInlineCell(sb, rNum, 24, holidayShiftCell, r.IsReligiousHolidayRequest ? 5 : 2);
                 AppendInlineCell(sb, rNum, 25, r.FutureGivenFaresSummary, 2);
-                AppendNumberCell(sb, rNum, 26, r.RecommendedLowBaseYr, 3);
-                AppendNumberCell(sb, rNum, 27, r.RecommendedHighBaseYr, 3);
-                AppendNumberCell(sb, rNum, 28, r.RouteTaxUsd, 2);
-                AppendNumberCell(sb, rNum, 29, r.RecommendedLowTotalWithTax, 3);
-                AppendNumberCell(sb, rNum, 30, r.RecommendedHighTotalWithTax, 3);
-                AppendInlineCell(sb, rNum, 31, r.YieldCommentary, 2);
+                AppendNumberCell(sb, rNum, 26, jLow, 3);
+                AppendNumberCell(sb, rNum, 27, jHigh, 3);
+                AppendNumberCell(sb, rNum, 28, jPrim, 3);
+                AppendInlineCell(sb, rNum, 29, r.Currency, 2);
+                AppendInlineCell(sb, rNum, 30, r.YieldCommentary, 2);
                 sb.Append("</row>");
             }
 

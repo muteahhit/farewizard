@@ -459,6 +459,10 @@ namespace FareWizard
         public double PrimaryRecommendedFare { get; set; }
         public double PrimaryRecommendedBaseYr { get; set; }
         public double PrimaryRecommendedTotalWithTax { get; set; }
+        public int JourneyLegCount { get; set; }
+        public double JourneyLowBaseYr { get; set; }
+        public double JourneyHighBaseYr { get; set; }
+        public double JourneyPrimaryBaseYr { get; set; }
         public string FormattedTiersSummary { get; set; }
         public string TrancheSplitSuggestion { get; set; }
         public string StrategyBadge { get; set; }
@@ -505,6 +509,7 @@ namespace FareWizard
             ManualReferenceYoYAppliedText = "";
             ManualReferenceAnchorNote = "";
             MatchedManualReferenceFares = new List<PastGivenGroupFareRow>();
+            JourneyLegCount = 1;
             Tier1Label = "";
             Tier2Label = "";
             Tier3Label = "";
@@ -531,6 +536,8 @@ namespace FareWizard
         public int TotalMiles { get; set; }
         public bool HasPeakLeg { get; set; }
         public string PeakSummary { get; set; }
+        public bool UsedManualReferenceAnchor { get; set; }
+        public string ManualReferenceSummary { get; set; }
         public double OutboundBaseYr { get; set; }
         public double OutboundLowBaseYr { get; set; }
         public double OutboundHighBaseYr { get; set; }
@@ -565,6 +572,7 @@ namespace FareWizard
             InboundRoute = "-";
             InboundDateText = "-";
             PeakSummary = "-";
+            ManualReferenceSummary = "";
             Currency = "USD";
             StrategySummary = "";
             LegResults = new List<FareWizardAnalysisResult>();

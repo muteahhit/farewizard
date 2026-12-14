@@ -492,7 +492,52 @@ namespace FareWizard
                 results.Add(res);
             }
 
+            PopulateJourneyTotalBaseYrAndRefreshCommentaries(results);
             return results;
+        }
+
+        private static void PopulateJourneyTotalBaseYrAndRefreshCommentaries(List<FareWizardAnalysisResult> results)
+        {
+            if (results == null || results.Count == 0)
+                return;
+
+            var groups = results
+                .Where(x => x != null)
+                .GroupBy(x => x.JourneyGroupId > 0 ? x.JourneyGroupId : x.RowNumber)
+                .ToList();
+
+            foreach (var grp in groups)
+            {
+                List<FareWizardAnalysisResult> legs = grp.ToList();
+                if (legs.Count == 0) continue;
+
+                double jLow = Math.Round(legs.Sum(x => x.RecommendedLowBaseYr > 0 ? x.RecommendedLowBaseYr : x.PrimaryRecommendedBaseYr), 0, MidpointRounding.AwayFromZero);
+                double jHigh = Math.Round(legs.Sum(x => x.RecommendedHighBaseYr > 0 ? x.RecommendedHighBaseYr : (x.Tier2Fare ?? x.PrimaryRecommendedBaseYr)), 0, MidpointRounding.AwayFromZero);
+                double jPrimary = Math.Round(legs.Sum(x => x.PrimaryRecommendedBaseYr > 0 ? x.PrimaryRecommendedBaseYr : x.RecommendedLowBaseYr), 0, MidpointRounding.AwayFromZero);
+                if (jHigh < jLow) jHigh = jLow;
+
+                foreach (FareWizardAnalysisResult leg in legs)
+                {
+                    leg.JourneyLegCount = legs.Count;
+                    leg.JourneyLowBaseYr = jLow;
+                    leg.JourneyHighBaseYr = jHigh;
+                    leg.JourneyPrimaryBaseYr = jPrimary;
+
+                    if (leg.UsedManualReferenceAnchor && !string.IsNullOrWhiteSpace(leg.ManualReferenceMatchScope))
+                    {
+                        bool hasMultiTier = leg.ManualReferencePastHighJourney > leg.ManualReferencePastLowJourney + 2.0;
+                        string pastTotalTxt = hasMultiTier
+                            ? string.Format(CultureInfo.InvariantCulture, "{0:0}-{1:0} {2}", leg.ManualReferencePastLowJourney, leg.ManualReferencePastHighJourney, leg.Currency)
+                            : string.Format(CultureInfo.InvariantCulture, "{0:0} {1}", leg.ManualReferencePastLowJourney, leg.Currency);
+                        leg.ManualReferenceAnchorNote = string.Format(CultureInfo.InvariantCulture,
+                            "{0} ({1} kayıt) | Geçmiş Toplam Base+YR: {2} ➔ ({3}) ➔ Önerilen Total Base+YR: {4:0}-{5:0} {6}",
+                            leg.ManualReferenceMatchScope, leg.ManualReferenceMatchCount, pastTotalTxt,
+                            leg.ManualReferenceYoYAppliedText, jLow, jHigh, leg.Currency);
+                    }
+
+                    leg.YieldCommentary = BuildDetailedYieldCommentary(leg);
+                }
+            }
         }
 
         public static FareWizardAnalysisResult AnalyzeSingleRequest(
@@ -1647,6 +1692,11 @@ namespace FareWizard
             // 5B. Bacak Bazlı Aylık Analiz Tablo Verilerini ve Anlatımını (Geçmiş Dönem Aylık & İleri Tarihli Aylık) Hazırla
             PopulateLegMonthlyBreakdownAndNarrative(res, routePast, routeForward, routeGiven, reqMonth, reqYear, cap);
 
+            res.JourneyLegCount = 1;
+            res.JourneyLowBaseYr = res.RecommendedLowBaseYr > 0 ? res.RecommendedLowBaseYr : res.PrimaryRecommendedBaseYr;
+            res.JourneyHighBaseYr = res.RecommendedHighBaseYr > 0 ? res.RecommendedHighBaseYr : (res.Tier2Fare ?? res.PrimaryRecommendedBaseYr);
+            res.JourneyPrimaryBaseYr = res.PrimaryRecommendedBaseYr > 0 ? res.PrimaryRecommendedBaseYr : res.RecommendedLowBaseYr;
+
             // 6. DETAYLI YIELD MANAGEMENT ANALİZ YORUMU OLUŞTUR
             res.YieldCommentary = BuildDetailedYieldCommentary(res);
             return res;
@@ -1961,23 +2011,21 @@ namespace FareWizard
                 : yoyLabel;
 
             string pastRangeTxt = hasMultiTierHistory
-                ? string.Format(CultureInfo.InvariantCulture, "Toplam {0:0}-{1:0} {2} (Bacak: {3:0}-{4:0} {2})",
-                    res.ManualReferencePastLowJourney, res.ManualReferencePastHighJourney, res.Currency,
-                    res.ManualReferencePastLowLeg, res.ManualReferencePastHighLeg)
-                : string.Format(CultureInfo.InvariantCulture, "Toplam {0:0} {1} (Bacak: {2:0} {1})",
-                    res.ManualReferencePastLowJourney, res.Currency, res.ManualReferencePastLowLeg);
+                ? string.Format(CultureInfo.InvariantCulture, "{0:0}-{1:0} {2}",
+                    res.ManualReferencePastLowJourney, res.ManualReferencePastHighJourney, res.Currency)
+                : string.Format(CultureInfo.InvariantCulture, "{0:0} {1}",
+                    res.ManualReferencePastLowJourney, res.Currency);
 
             res.ManualReferenceAnchorNote = string.Format(CultureInfo.InvariantCulture,
-                "{0} ({1} kayıt) | Geçmiş: {2} ➔ Güncelleme ({3}) ➔ Bacak Base+YR: {4:0}-{5:0} {6}",
+                "{0} ({1} kayıt) | Geçmiş Toplam Base+YR: {2} ➔ ({3}) ➔ Önerilen Base+YR: {4:0}-{5:0} {6}",
                 matchScope, matchedPool.Count, pastRangeTxt, res.ManualReferenceYoYAppliedText, finalLow, finalHigh, res.Currency);
 
             res.FormattedTiersSummary = string.Format(CultureInfo.InvariantCulture,
-                "LOW: {0:0} {2} (Toplam: {3:0} {2})  |  HIGH: {1:0} {2} (Toplam: {4:0} {2})",
-                finalLow, finalHigh, res.Currency, res.RecommendedLowTotalWithTax, res.RecommendedHighTotalWithTax);
+                "LOW: {0:0} {2}  |  HIGH: {1:0} {2} (Vergisiz Base+YR)",
+                finalLow, finalHigh, res.Currency);
             res.LowHighCalculationNote = string.Format(CultureInfo.InvariantCulture,
-                "⭐ Manuel Series Ref ({0}): LOW {1:0} {3} [+{4:0}$ Vergi = {5:0}] | HIGH {2:0} {3} [+{4:0}$ Vergi = {6:0}]",
-                res.ManualReferenceYoYAppliedText, finalLow, finalHigh, res.Currency, roundedTax,
-                res.RecommendedLowTotalWithTax, res.RecommendedHighTotalWithTax);
+                "⭐ Manuel Series Ref ({0}): LOW {1:0} {3} | HIGH {2:0} {3} (Vergisiz Base+YR)",
+                res.ManualReferenceYoYAppliedText, finalLow, finalHigh, res.Currency);
 
             string anchorPrefix = "⭐ MANUEL REF (" + matchScope + ")";
             if (string.IsNullOrWhiteSpace(res.StrategyBadge))
