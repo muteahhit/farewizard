@@ -92,6 +92,12 @@ namespace FareWizard
         public string OfferDateText { get; set; }
         public string Notes { get; set; }
 
+        // Manuel Series Referans Takibi (Pusula Series Excel'inden yüklenen yüksek öncelikli referanslar)
+        public bool IsManualReference { get; set; }
+        public bool IsFareNetBaseYr { get; set; }       // true ise girilen ücret zaten vergisiz Base+YR'dir (vergi tekrar düşülmez)
+        public double JourneyBaseYrTotal { get; set; }  // Satırdaki tüm segmentlerin toplam vergisiz Base+YR değeri
+        public string SourceLabel { get; set; }         // Örn: "Manuel Series (Dosya.xlsx)" veya "Havuz"
+
         public PastGivenGroupFareRow()
         {
             RequestNo = "";
@@ -108,6 +114,36 @@ namespace FareWizard
             Status = "";
             OfferDateText = "";
             Notes = "";
+            IsManualReference = false;
+            IsFareNetBaseYr = false;
+            JourneyBaseYrTotal = 0.0;
+            SourceLabel = "Havuz";
+        }
+    }
+
+    public class ManualReferencePricingOptions
+    {
+        public bool Enabled { get; set; }
+        public string YoYMode { get; set; }   // "PCT" (yüzde) veya "USD" (yolculuk toplamı USD artış)
+        public double YoYValue { get; set; }  // Örn: 3 (%3) veya 10 (+10 USD)
+
+        public ManualReferencePricingOptions()
+        {
+            Enabled = true;
+            YoYMode = "PCT";
+            YoYValue = 3.0;
+        }
+
+        public static ManualReferencePricingOptions FromConfig(AppConfig cfg)
+        {
+            if (cfg == null)
+                return new ManualReferencePricingOptions();
+            return new ManualReferencePricingOptions
+            {
+                Enabled = cfg.ManualRefAnchorEnabled,
+                YoYMode = string.Equals(cfg.ManualRefYoYIncreaseMode, "USD", StringComparison.OrdinalIgnoreCase) ? "USD" : "PCT",
+                YoYValue = cfg.ManualRefYoYIncreaseValue
+            };
         }
     }
 
@@ -390,6 +426,18 @@ namespace FareWizard
         public bool PastCalendarDateWasHolidayWarning { get; set; }
         public string PastCalendarDateHolidayWarningText { get; set; }
 
+        // Manuel Series Referans Çapası (Geçen yıl manuel yüklenen taleplerden gelen ana referans)
+        public bool UsedManualReferenceAnchor { get; set; }
+        public string ManualReferenceMatchScope { get; set; }
+        public int ManualReferenceMatchCount { get; set; }
+        public double ManualReferencePastLowLeg { get; set; }
+        public double ManualReferencePastHighLeg { get; set; }
+        public double ManualReferencePastLowJourney { get; set; }
+        public double ManualReferencePastHighJourney { get; set; }
+        public string ManualReferenceYoYAppliedText { get; set; }
+        public string ManualReferenceAnchorNote { get; set; }
+        public List<PastGivenGroupFareRow> MatchedManualReferenceFares { get; set; }
+
         // Önerilen Grup Ücretleri (Low = Düşük Adayların Ortalaması, High = Yüksek Adayların Ortalaması)
         public double RecommendedLowBaseYr { get; set; }
         public double RecommendedHighBaseYr { get; set; }
@@ -453,6 +501,10 @@ namespace FareWizard
             PastHolidayGivenFaresSummary = "-";
             MatchedPastHolidayGivenFares = new List<PastGivenGroupFareRow>();
             PastCalendarDateHolidayWarningText = "";
+            ManualReferenceMatchScope = "";
+            ManualReferenceYoYAppliedText = "";
+            ManualReferenceAnchorNote = "";
+            MatchedManualReferenceFares = new List<PastGivenGroupFareRow>();
             Tier1Label = "";
             Tier2Label = "";
             Tier3Label = "";
@@ -551,6 +603,11 @@ namespace FareWizard
         public static string PastGivenFaresCacheFilePath
         {
             get { return Path.Combine(GetDataDirectory(), "wizard_past_given_fares.tsv"); }
+        }
+
+        public static string ManualSeriesRefsCacheFilePath
+        {
+            get { return Path.Combine(GetDataDirectory(), "wizard_manual_series_refs.tsv"); }
         }
 
         // =====================================================================

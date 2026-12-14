@@ -1255,6 +1255,7 @@ namespace FareWizard
 
                 // Eğer bu grup All Data'dan gelmişse (Notes içinde "Segmentli Talep" veya TotalAmount tüm talebin toplamıysa)
                 bool isAllDataMultiSeg = reqRows.Count > 1 &&
+                                         !reqRows.Any(x => x.IsManualReference || x.IsFareNetBaseYr) &&
                                          reqRows.All(x => x.TotalAmount > 0 && Math.Abs(x.TotalAmount - reqRows[0].TotalAmount) < 0.05) &&
                                          !reqRows.Any(x => (x.Notes ?? "").Contains("Seg1"));
 
@@ -1279,11 +1280,14 @@ namespace FareWizard
                     item.RouteMiles = segMiles[i];
                     item.TotalJourneyMiles = totMiles;
                     item.MileageSharePct = Math.Round(shares[i] * 100.0, 2);
-                    item.GroupCategory = !string.IsNullOrWhiteSpace(item.ResClass)
-                        ? RouteMileageAndTaxManager.ClassifyGroupCategoryByClass(item.ResClass)
-                        : groupCat;
-                    if (item.GroupCategory == "Münferit" && groupCat != "Münferit")
-                        item.GroupCategory = groupCat;
+                    if (!item.IsManualReference || !string.IsNullOrWhiteSpace(item.ResClass))
+                    {
+                        item.GroupCategory = !string.IsNullOrWhiteSpace(item.ResClass)
+                            ? RouteMileageAndTaxManager.ClassifyGroupCategoryByClass(item.ResClass)
+                            : groupCat;
+                        if (item.GroupCategory == "Münferit" && groupCat != "Münferit")
+                            item.GroupCategory = groupCat;
+                    }
 
                     if (isAllDataMultiSeg && item.PaxCount > 0 && item.TotalAmount > 0)
                     {
@@ -1303,7 +1307,7 @@ namespace FareWizard
             foreach (PastGivenGroupFareRow r in rows)
             {
                 if (r == null) continue;
-                if (!string.IsNullOrWhiteSpace(r.RequestNo) &&
+                if (!r.IsManualReference && !string.IsNullOrWhiteSpace(r.RequestNo) &&
                     (string.IsNullOrWhiteSpace(r.Status) || r.Status == "-" || r.Status == "OK" || r.Status.StartsWith("PNR:", StringComparison.OrdinalIgnoreCase)))
                 {
                     string mappedSt;
@@ -1343,8 +1347,11 @@ namespace FareWizard
                 if (r.Day <= 0 && r.ParsedFlightDate.HasValue)
                     r.Day = r.ParsedFlightDate.Value.Day;
 
-                if (!string.IsNullOrWhiteSpace(r.ResClass) || string.IsNullOrWhiteSpace(r.GroupCategory))
-                    r.GroupCategory = RouteMileageAndTaxManager.ClassifyGroupCategoryByClass(r.ResClass);
+                if (!r.IsManualReference || string.IsNullOrWhiteSpace(r.GroupCategory))
+                {
+                    if (!string.IsNullOrWhiteSpace(r.ResClass) || string.IsNullOrWhiteSpace(r.GroupCategory))
+                        r.GroupCategory = RouteMileageAndTaxManager.ClassifyGroupCategoryByClass(r.ResClass);
+                }
                 if (r.RouteMiles <= 0)
                     r.RouteMiles = RouteMileageAndTaxManager.GetRouteMiles(r.MarketSemiRoute);
                 if (r.TotalJourneyMiles <= 0)
@@ -1352,15 +1359,444 @@ namespace FareWizard
                 if (r.MileageSharePct <= 0.0)
                     r.MileageSharePct = 100.0;
 
-                if (r.GrossTotalUnitFare <= 0.0)
-                    r.GrossTotalUnitFare = r.GivenUnitFare;
-                if (r.GivenUnitFare <= 0.0)
-                    r.GivenUnitFare = r.GrossTotalUnitFare;
-
                 double taxUsd = RouteMileageAndTaxManager.GetTaxUsdForRoute(r.MarketSemiRoute, activeTaxes);
                 r.TaxUsd = Math.Round(taxUsd, 2);
-                r.NetBaseYrUnitFare = Math.Max(0.0, Math.Round(r.GrossTotalUnitFare - r.TaxUsd, 2));
+
+                if (r.IsFareNetBaseYr && r.NetBaseYrUnitFare > 0.0)
+                {
+                    r.GrossTotalUnitFare = Math.Round(r.NetBaseYrUnitFare + r.TaxUsd, 2);
+                    r.GivenUnitFare = r.GrossTotalUnitFare;
+                }
+                else
+                {
+                    if (r.GrossTotalUnitFare <= 0.0)
+                        r.GrossTotalUnitFare = r.GivenUnitFare;
+                    if (r.GivenUnitFare <= 0.0)
+                        r.GivenUnitFare = r.GrossTotalUnitFare;
+                    r.NetBaseYrUnitFare = Math.Max(0.0, Math.Round(r.GrossTotalUnitFare - r.TaxUsd, 2));
+                }
             }
+        }
+
+        private class SeriesSegmentCandidate
+        {
+            public string Route { get; set; }
+            public string DateRaw { get; set; }
+            public string FlightNo { get; set; }
+            public string ClassCode { get; set; }
+            public string SegTag { get; set; }
+        }
+
+        /// <summary>
+        /// Pusula Series Excel formatındaki (veya tek bacaklı parkur/tarih/Base+YR formatındaki)
+        /// geçmiş talepleri yüksek öncelikli Manuel Series Referansı olarak okur.
+        /// KURAL: Base+YR sütununda kaç segment olduğundan bağımsız olarak TOPLAM vergisiz ücret yazar;
+        /// çoklu segmentli satırlarda bu toplam Base+YR değeri uçuş mili oranlarına göre bacaklara dağıtılır
+        /// ve vergi asla tekrar düşülmez (Brüt = Base+YR + Vergi).
+        /// </summary>
+        public static List<PastGivenGroupFareRow> ParseManualSeriesReferenceFile(string filePath)
+        {
+            List<PastGivenGroupFareRow> result = new List<PastGivenGroupFareRow>();
+            if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
+                return result;
+
+            List<KeyValuePair<int, List<string>>> rows = ReadAnyTabularRows(filePath);
+            if (rows == null || rows.Count == 0)
+                return result;
+
+            string sourceFileLabel = "Manuel Series (" + Path.GetFileName(filePath) + ")";
+
+            int headerIdx = -1;
+            int colReqNo = -1, colAgency = -1, colRoute = -1, colOrig = -1, colDest = -1;
+            int colDate = -1, colYm = -1, colPax = -1, colBaseYr = -1, colCurr = -1;
+            int colStatus = -1, colPnr = -1, colTimeLimit = -1, colNotes = -1;
+
+            int colDepDate1 = -1, colFlt1 = -1, colDep1 = -1, colArr1 = -1, colCls1 = -1;
+            int colFlt2 = -1, colDep2 = -1, colArr2 = -1, colCls2 = -1;
+            int colDepDate2 = -1, colFlt3 = -1, colDep3 = -1, colArr3 = -1, colCls3 = -1;
+            int colFlt4 = -1, colDep4 = -1, colArr4 = -1, colCls4 = -1;
+            bool isMultiSegSeries = false;
+
+            int maxScan = Math.Min(rows.Count, 120);
+            for (int r = 0; r < maxScan; r++)
+            {
+                List<string> cells = rows[r].Value;
+                if (cells == null || cells.Count == 0) continue;
+
+                int cReq = -1, cAgt = -1, cRoute = -1, cOrig = -1, cDest = -1;
+                int cDt = -1, cYm = -1, cPax = -1, cBaseYr = -1, cFareFallback = -1, cCur = -1;
+                int cSt = -1, cPnr = -1, cTl = -1, cNot = -1;
+
+                int cDt1 = -1, cF1 = -1, cD1 = -1, cA1 = -1, cCl1 = -1;
+                int cF2 = -1, cD2 = -1, cA2 = -1, cCl2 = -1;
+                int cDt2 = -1, cF3 = -1, cD3 = -1, cA3 = -1, cCl3 = -1;
+                int cF4 = -1, cD4 = -1, cA4 = -1, cCl4 = -1;
+                List<int> genericClassCols = new List<int>();
+
+                for (int c = 0; c < cells.Count; c++)
+                {
+                    string rawCell = (cells[c] ?? "").Trim();
+                    if (string.IsNullOrEmpty(rawCell)) continue;
+                    string nh = NormHeader(rawCell);
+                    if (string.IsNullOrEmpty(nh)) continue;
+                    string nhNoSpace = nh.Replace(" ", "");
+
+                    if (nhNoSpace == "REQUESTNO" || nh.Contains("TALEP NO") || nh.Contains("REF NO") || nh == "REF" || nh.Contains("REFERENCE NO"))
+                        cReq = c;
+                    else if (nhNoSpace == "SRNAME" || nh.Contains("AGT NAME") || nh.Contains("ACENTE") || nh.Contains("AGENCY") || nh.Contains("GROUP NAME") || nh.Contains("GRUP ADI") || nh.Contains("MUSTERI"))
+                        cAgt = c;
+                    else if (nhNoSpace.Contains("MARKETSEMIROUTE") || nhNoSpace.Contains("SEMIROUTE") ||
+                             nh == "PARKUR" || nh == "ROTA" || nh == "ROUTE" || nh == "HAT" || nh.Contains("BIRLESIK PARKUR"))
+                        cRoute = c;
+                    else if (nh == "DEP 1") { cD1 = c; if (cOrig < 0) cOrig = c; }
+                    else if (nh == "ARR 1") { cA1 = c; if (cDest < 0) cDest = c; }
+                    else if (nh == "DEP 2") cD2 = c;
+                    else if (nh == "ARR 2") cA2 = c;
+                    else if (nh == "DEP 3") cD3 = c;
+                    else if (nh == "ARR 3") cA3 = c;
+                    else if (nh == "DEP 4") cD4 = c;
+                    else if (nh == "ARR 4") cA4 = c;
+                    else if (nhNoSpace == "FROMAIRPORT" || nh == "FROM" || nh == "ORIG" || nh == "DEP" || nh == "KALKIS")
+                        cOrig = c;
+                    else if (nhNoSpace == "TOAIRPORT" || nh == "TO" || nh == "DEST" || nh == "ARR" || nh == "VARIS")
+                        cDest = c;
+                    else if (nh == "DEP DATE 1" || nh == "TARIH 1" || nh == "GIDIS TARIH")
+                    {
+                        cDt1 = c;
+                        if (cDt < 0) cDt = c;
+                    }
+                    else if (nh == "DEP DATE 2" || nh == "TARIH 2" || nh == "DONUS TARIH")
+                        cDt2 = c;
+                    else if (nhNoSpace == "SCHDEPDT" || nhNoSpace == "FLIGHTYMD" || nhNoSpace == "FLIGHTDATE" ||
+                             nh.Contains("UCUS TARIH") || nh == "TARIH" || nh == "DATE" || nh == "DEP DATE")
+                        cDt = c;
+                    else if (nhNoSpace == "FLIGHTYM" || nh == "YM" || nh == "AY")
+                        cYm = c;
+                    else if (nhNoSpace == "TOTALPAXCOUNT" || nhNoSpace == "ADULTCOUNT" || nh == "PAX" || nh.Contains("ADULT") || nh.Contains("YOLCU"))
+                        cPax = c;
+                    else if (rawCell.IndexOf("Base+YR", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                             nh.Contains("BASE+YR") || nh.Contains("BASE YR") || nhNoSpace == "BASEYR" || nh.Contains("NET BASE"))
+                        cBaseYr = c;
+                    else if (nh.Contains("VERILEN UCRET") || nh.Contains("BIRIM UCRET") || nh.Contains("KISI BASI") ||
+                             nhNoSpace == "UNITFARE" || nhNoSpace == "GROUPFARE" || nhNoSpace == "GIVENUNITFARE" ||
+                             nh == "UCRET" || nh == "FARE" || nh == "FIYAT" || nh == "TEKLIF")
+                        cFareFallback = c;
+                    else if (nh == "CURRENCY" || nh == "CURR" || nh == "DOVIZ" || nh == "PARA BIRIMI")
+                        cCur = c;
+                    else if (nh == "FLIGHT NO 1" || nh == "FLIGHT NO" || nh == "SEFER NO" || nh == "SEFER") cF1 = c;
+                    else if (nh == "FLIGHT NO 2") cF2 = c;
+                    else if (nh == "FLIGHT NO 3") cF3 = c;
+                    else if (nh == "FLIGHT NO 4") cF4 = c;
+                    else if (nh == "CLASS 1" || nh == "CLASS1" || nh == "SINIF 1" || nh == "SINIF1") cCl1 = c;
+                    else if (nh == "CLASS 2" || nh == "CLASS2" || nh == "SINIF 2" || nh == "SINIF2") cCl2 = c;
+                    else if (nh == "CLASS 3" || nh == "CLASS3" || nh == "SINIF 3" || nh == "SINIF3") cCl3 = c;
+                    else if (nh == "CLASS 4" || nh == "CLASS4" || nh == "SINIF 4" || nh == "SINIF4") cCl4 = c;
+                    else if (nhNoSpace == "RESCLASS" || nh == "CLASS" || nh == "SINIF" || nh.Contains("FARE BASIS"))
+                        genericClassCols.Add(c);
+                    else if (nhNoSpace == "GROUPREQSTATUS" || nh == "STATUS" || nh == "STATU" || nh == "DURUM")
+                        cSt = c;
+                    else if (nh.Contains("GRUP PNR") || nh == "PNR")
+                        cPnr = c;
+                    else if (nh.Contains("TIME LIMIT") || nh.Contains("OPSIYON"))
+                        cTl = c;
+                    else if (nh == "NOT" || nh == "NOTLAR" || nh == "NOTES")
+                        cNot = c;
+                }
+
+                foreach (int gc in genericClassCols)
+                {
+                    if (cF3 >= 0 && gc > cF3 && cCl3 < 0) cCl3 = gc;
+                    else if (cF2 >= 0 && gc > cF2 && cCl2 < 0) cCl2 = gc;
+                    else if (cCl1 < 0) cCl1 = gc;
+                }
+
+                int effBaseYr = cBaseYr >= 0 ? cBaseYr : cFareFallback;
+                bool hasMultiSeg = (cD1 >= 0 && cA1 >= 0) && (cD2 >= 0 || cD3 >= 0 || cF3 >= 0 || cDt2 >= 0 || cCl1 >= 0 || effBaseYr >= 0);
+                bool hasSimple = (cRoute >= 0 || (cOrig >= 0 && cDest >= 0)) && (effBaseYr >= 0 || cCl1 >= 0);
+
+                if (hasMultiSeg || hasSimple)
+                {
+                    headerIdx = r;
+                    colReqNo = cReq;
+                    colAgency = cAgt;
+                    colRoute = cRoute;
+                    colOrig = cOrig;
+                    colDest = cDest;
+                    colDate = cDt;
+                    colYm = cYm;
+                    colPax = cPax;
+                    colBaseYr = effBaseYr;
+                    colCurr = cCur;
+                    colStatus = cSt;
+                    colPnr = cPnr;
+                    colTimeLimit = cTl;
+                    colNotes = cNot;
+
+                    colDepDate1 = cDt1 >= 0 ? cDt1 : cDt;
+                    colFlt1 = cF1; colDep1 = cD1 >= 0 ? cD1 : cOrig; colArr1 = cA1 >= 0 ? cA1 : cDest; colCls1 = cCl1;
+                    colFlt2 = cF2; colDep2 = cD2; colArr2 = cA2; colCls2 = cCl2;
+                    colDepDate2 = cDt2; colFlt3 = cF3; colDep3 = cD3; colArr3 = cA3; colCls3 = cCl3;
+                    colFlt4 = cF4; colDep4 = cD4; colArr4 = cA4; colCls4 = cCl4;
+                    isMultiSegSeries = hasMultiSeg;
+                    break;
+                }
+            }
+
+            int startRow = headerIdx >= 0 ? headerIdx + 1 : 0;
+            if (headerIdx < 0)
+            {
+                // Başlıksız basit düzen: Acente | Parkur | Tarih | PAX | Base+YR
+                colAgency = 0;
+                colRoute = 1;
+                colDate = 2;
+                colPax = 3;
+                colBaseYr = 4;
+            }
+
+            List<RouteTaxUsdEntry> activeTaxes = RouteMileageAndTaxManager.LoadRouteTaxesUsd();
+
+            for (int r = startRow; r < rows.Count; r++)
+            {
+                List<string> cells = rows[r].Value;
+                if (cells == null || cells.Count == 0) continue;
+
+                string reqNo = colReqNo >= 0 ? GetCell(cells, colReqNo) : "";
+                string agt = colAgency >= 0 ? GetCell(cells, colAgency) : "";
+                if (string.IsNullOrWhiteSpace(agt)) agt = "Acente";
+
+                int pax = 0;
+                if (colPax >= 0)
+                    int.TryParse(Regex.Replace(GetCell(cells, colPax), @"[^\d]", ""), out pax);
+                if (pax <= 0) pax = 1;
+
+                string pnr = colPnr >= 0 ? GetCell(cells, colPnr) : "";
+                string tl = colTimeLimit >= 0 ? GetCell(cells, colTimeLimit) : "";
+                string st = colStatus >= 0 ? GetCell(cells, colStatus) : "";
+                string extraNote = colNotes >= 0 ? GetCell(cells, colNotes) : "";
+                string rowCur = colCurr >= 0 ? GetCell(cells, colCurr).Trim().ToUpperInvariant() : "";
+
+                // 1) Satırdaki tüm aktif segmentleri topla (1, 2, 3 veya 4 segment)
+                List<SeriesSegmentCandidate> segs = new List<SeriesSegmentCandidate>();
+                if (isMultiSegSeries)
+                {
+                    string dt1Raw = colDepDate1 >= 0 ? GetCell(cells, colDepDate1) : "";
+                    string dt2Raw = colDepDate2 >= 0 ? GetCell(cells, colDepDate2) : "";
+                    string effDt2 = !string.IsNullOrWhiteSpace(dt2Raw) ? dt2Raw : dt1Raw;
+
+                    TryAppendSeriesCandidate(segs, colDep1 >= 0 ? GetCell(cells, colDep1) : "", colArr1 >= 0 ? GetCell(cells, colArr1) : "", dt1Raw, colFlt1 >= 0 ? GetCell(cells, colFlt1) : "", colCls1 >= 0 ? GetCell(cells, colCls1) : "", "Seg1 (Gidiş)");
+                    TryAppendSeriesCandidate(segs, colDep2 >= 0 ? GetCell(cells, colDep2) : "", colArr2 >= 0 ? GetCell(cells, colArr2) : "", dt1Raw, colFlt2 >= 0 ? GetCell(cells, colFlt2) : "", colCls2 >= 0 ? GetCell(cells, colCls2) : "", "Seg2 (Gidiş Aktarma)");
+                    TryAppendSeriesCandidate(segs, colDep3 >= 0 ? GetCell(cells, colDep3) : "", colArr3 >= 0 ? GetCell(cells, colArr3) : "", effDt2, colFlt3 >= 0 ? GetCell(cells, colFlt3) : "", colCls3 >= 0 ? GetCell(cells, colCls3) : "", "Seg3 (Dönüş)");
+                    TryAppendSeriesCandidate(segs, colDep4 >= 0 ? GetCell(cells, colDep4) : "", colArr4 >= 0 ? GetCell(cells, colArr4) : "", effDt2, colFlt4 >= 0 ? GetCell(cells, colFlt4) : "", colCls4 >= 0 ? GetCell(cells, colCls4) : "", "Seg4 (Dönüş Aktarma)");
+
+                    // Eğer DEP 1/ARR 1 boş ama ROTA/PARKUR sütunu doluysa ordan çek
+                    if (segs.Count == 0 && colRoute >= 0)
+                    {
+                        List<string> rList = ExtractAllSemiRoutesFromText(GetCell(cells, colRoute));
+                        for (int ri = 0; ri < rList.Count; ri++)
+                        {
+                            segs.Add(new SeriesSegmentCandidate
+                            {
+                                Route = rList[ri],
+                                DateRaw = (ri >= 1 && !string.IsNullOrWhiteSpace(dt2Raw)) ? dt2Raw : dt1Raw,
+                                FlightNo = ri == 0 && colFlt1 >= 0 ? GetCell(cells, colFlt1) : "",
+                                ClassCode = colCls1 >= 0 ? GetCell(cells, colCls1) : "",
+                                SegTag = rList.Count == 1 ? "Tek Yön" : (ri == 0 ? "Gidiş" : "Dönüş")
+                            });
+                        }
+                    }
+                }
+                else
+                {
+                    string rawRoute = colRoute >= 0 ? GetCell(cells, colRoute) : "";
+                    if (string.IsNullOrWhiteSpace(rawRoute) && colOrig >= 0 && colDest >= 0)
+                    {
+                        string o = GetCell(cells, colOrig);
+                        string d = GetCell(cells, colDest);
+                        if (!string.IsNullOrWhiteSpace(o) && !string.IsNullOrWhiteSpace(d))
+                            rawRoute = o + "-" + d;
+                    }
+                    string dt1Raw = colDate >= 0 ? GetCell(cells, colDate) : "";
+                    string dt2Raw = colDepDate2 >= 0 ? GetCell(cells, colDepDate2) : "";
+                    List<string> rList = ExtractAllSemiRoutesFromText(rawRoute);
+                    for (int ri = 0; ri < rList.Count; ri++)
+                    {
+                        segs.Add(new SeriesSegmentCandidate
+                        {
+                            Route = rList[ri],
+                            DateRaw = (ri >= 1 && !string.IsNullOrWhiteSpace(dt2Raw)) ? dt2Raw : dt1Raw,
+                            FlightNo = colFlt1 >= 0 ? GetCell(cells, colFlt1) : "",
+                            ClassCode = colCls1 >= 0 ? GetCell(cells, colCls1) : "",
+                            SegTag = rList.Count == 1 ? "Tek Yön" : (ri == 0 ? "Gidiş" : "Dönüş")
+                        });
+                    }
+                }
+
+                if (segs.Count == 0)
+                    continue;
+
+                // 2) Toplam Base+YR ücretini oku (kaç segment olduğundan bağımsız olarak satırın TOPLAM vergisiz ücreti)
+                double totalJourneyBaseYr = 0.0;
+                string baseYrCur = "";
+                if (colBaseYr >= 0)
+                {
+                    string rawBaseYr = GetCell(cells, colBaseYr);
+                    TryExtractFareFromClassOrText(rawBaseYr, out totalJourneyBaseYr, out baseYrCur);
+                }
+
+                string effectiveCurr = !string.IsNullOrWhiteSpace(rowCur) ? rowCur : (!string.IsNullOrWhiteSpace(baseYrCur) ? baseYrCur : "USD");
+
+                List<string> activeRoutes = segs.Select(x => x.Route).ToList();
+                string fullItinerary = string.Join(" ➔ ", activeRoutes.ToArray());
+                int[] segMiles;
+                int totMiles;
+                double[] mileShares = RouteMileageAndTaxManager.CalculateMileageProrationShares(activeRoutes, out segMiles, out totMiles);
+
+                double[] legNetBaseYrArr = new double[segs.Count];
+                if (totalJourneyBaseYr > 0.0)
+                {
+                    for (int i = 0; i < segs.Count; i++)
+                    {
+                        legNetBaseYrArr[i] = Math.Round(totalJourneyBaseYr * mileShares[i], 2);
+                    }
+                }
+                else
+                {
+                    // Base+YR hücresi boşsa CLASS kodlarındaki ücretlerden (örn. 6MSTE390) geri dönüş olarak oku
+                    double sumCls = 0.0;
+                    int clsFoundCnt = 0;
+                    double singleFoundCls = 0.0;
+                    for (int i = 0; i < segs.Count; i++)
+                    {
+                        double cf;
+                        string cc;
+                        if (TryExtractFareFromClassOrText(segs[i].ClassCode, out cf, out cc) && cf > 0.0)
+                        {
+                            legNetBaseYrArr[i] = Math.Round(cf, 2);
+                            sumCls += legNetBaseYrArr[i];
+                            clsFoundCnt++;
+                            singleFoundCls = legNetBaseYrArr[i];
+                            if (string.IsNullOrWhiteSpace(rowCur) && !string.IsNullOrWhiteSpace(cc))
+                                effectiveCurr = cc;
+                        }
+                    }
+                    if (clsFoundCnt == 0)
+                        continue;
+
+                    if (clsFoundCnt == 1 && segs.Count > 1)
+                    {
+                        totalJourneyBaseYr = singleFoundCls;
+                        for (int i = 0; i < segs.Count; i++)
+                            legNetBaseYrArr[i] = Math.Round(totalJourneyBaseYr * mileShares[i], 2);
+                    }
+                    else
+                    {
+                        double avgNonZero = sumCls / clsFoundCnt;
+                        totalJourneyBaseYr = 0.0;
+                        for (int i = 0; i < segs.Count; i++)
+                        {
+                            if (legNetBaseYrArr[i] <= 0.0)
+                                legNetBaseYrArr[i] = Math.Round(avgNonZero, 2);
+                            totalJourneyBaseYr += legNetBaseYrArr[i];
+                        }
+                        totalJourneyBaseYr = Math.Round(totalJourneyBaseYr, 2);
+                    }
+                }
+
+                string ymFallback = colYm >= 0 ? GetCell(cells, colYm) : "";
+                string tlFormatted = tl ?? "";
+                DateTime tlDt;
+                if (!string.IsNullOrWhiteSpace(tlFormatted) && TryParseFlexibleDate(tlFormatted, out tlDt))
+                    tlFormatted = tlDt.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
+
+                for (int i = 0; i < segs.Count; i++)
+                {
+                    SeriesSegmentCandidate seg = segs[i];
+                    double legNetBaseYr = legNetBaseYrArr[i];
+                    if (legNetBaseYr <= 0.0) continue;
+
+                    DateTime parsedDt;
+                    DateTime? dtNull = null;
+                    if (TryParseFlexibleDate(seg.DateRaw, out parsedDt))
+                        dtNull = parsedDt;
+
+                    int ymY, ymM;
+                    string normYm = NormalizeFlightYm(ymFallback, dtNull, out ymY, out ymM);
+
+                    double taxUsd = Math.Round(RouteMileageAndTaxManager.GetTaxUsdForRoute(seg.Route, activeTaxes), 2);
+                    double grossFare = Math.Round(legNetBaseYr + taxUsd, 2);
+                    string grpCat = !string.IsNullOrWhiteSpace(seg.ClassCode)
+                        ? RouteMileageAndTaxManager.ClassifyGroupCategoryByClass(seg.ClassCode)
+                        : "Seri";
+
+                    List<string> noteParts = new List<string>();
+                    noteParts.Add(string.Format(CultureInfo.InvariantCulture, "⭐ Manuel Series | Toplam Base+YR: {0:0} {1}", totalJourneyBaseYr, effectiveCurr));
+                    if (segs.Count > 1)
+                        noteParts.Add(string.Format(CultureInfo.InvariantCulture, "{0} (Mil Payı: %{1:0.#})", seg.SegTag, mileShares[i] * 100.0));
+                    if (!string.IsNullOrWhiteSpace(seg.FlightNo)) noteParts.Add("Sefer: " + seg.FlightNo);
+                    if (!string.IsNullOrWhiteSpace(pnr)) noteParts.Add("PNR: " + pnr);
+                    if (!string.IsNullOrWhiteSpace(extraNote)) noteParts.Add(extraNote);
+
+                    result.Add(new PastGivenGroupFareRow
+                    {
+                        RequestNo = reqNo,
+                        AgencyName = agt,
+                        MarketSemiRoute = seg.Route,
+                        FullRequestRoutes = fullItinerary,
+                        SegmentCount = segs.Count,
+                        FlightDateText = dtNull.HasValue ? dtNull.Value.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) : (seg.DateRaw ?? ""),
+                        ParsedFlightDate = dtNull,
+                        FlightYm = normYm,
+                        Year = dtNull.HasValue ? dtNull.Value.Year : ymY,
+                        Month = dtNull.HasValue ? dtNull.Value.Month : ymM,
+                        Day = dtNull.HasValue ? dtNull.Value.Day : 0,
+                        PaxCount = pax,
+                        GivenUnitFare = grossFare,
+                        GrossTotalUnitFare = grossFare,
+                        TaxUsd = taxUsd,
+                        NetBaseYrUnitFare = legNetBaseYr,
+                        TotalAmount = Math.Round(grossFare * pax, 2),
+                        Currency = effectiveCurr,
+                        ResClass = seg.ClassCode ?? "",
+                        GroupCategory = grpCat,
+                        RouteMiles = segMiles[i],
+                        TotalJourneyMiles = totMiles,
+                        MileageSharePct = Math.Round(mileShares[i] * 100.0, 2),
+                        Status = !string.IsNullOrWhiteSpace(st) ? st.Trim().ToUpperInvariant() : (!string.IsNullOrWhiteSpace(pnr) ? "PNR:" + pnr : "MANUEL"),
+                        OfferDateText = tlFormatted,
+                        Notes = string.Join(" | ", noteParts.ToArray()),
+                        IsManualReference = true,
+                        IsFareNetBaseYr = true,
+                        JourneyBaseYrTotal = Math.Round(totalJourneyBaseYr, 2),
+                        SourceLabel = sourceFileLabel
+                    });
+                }
+            }
+
+            return result;
+        }
+
+        private static void TryAppendSeriesCandidate(
+            List<SeriesSegmentCandidate> segs,
+            string dep,
+            string arr,
+            string dateRaw,
+            string fltNo,
+            string clsCode,
+            string segTag)
+        {
+            if (string.IsNullOrWhiteSpace(dep) || string.IsNullOrWhiteSpace(arr))
+                return;
+            string normR = NormalizeMarketSemiRoute(dep + "-" + arr);
+            if (string.IsNullOrWhiteSpace(normR) || !Regex.IsMatch(normR, @"^[A-Z]{3}-[A-Z]{3}$"))
+                return;
+            segs.Add(new SeriesSegmentCandidate
+            {
+                Route = normR,
+                DateRaw = dateRaw ?? "",
+                FlightNo = (fltNo ?? "").Trim(),
+                ClassCode = (clsCode ?? "").Trim(),
+                SegTag = segTag ?? ""
+            });
         }
 
         private class MasterAllDataSegmentRow

@@ -224,6 +224,162 @@ namespace FareWizard
             }
         }
 
+        public static void SaveManualSeriesReferencesToCache(List<PastGivenGroupFareRow> rows)
+        {
+            try
+            {
+                using (FileStream fs = new FileStream(ManualSeriesRefsCacheFilePath, FileMode.Create, FileAccess.Write, FileShare.Read, 65536))
+                using (StreamWriter sw = new StreamWriter(fs, new UTF8Encoding(true), 65536))
+                {
+                    sw.WriteLine("REQUEST_NO\tAGENCY_NAME\tMARKET_SEMIROUTE\tFLIGHT_YMD\tFLIGHT_YM\tPAX\tGIVEN_UNIT_FARE\tTOTAL_AMOUNT\tCURRENCY\tRES_CLASS\tSTATUS\tOFFER_DATE\tNOTES\tFULL_REQUEST_ROUTES\tSEG_COUNT\tGROUP_CATEGORY\tROUTE_MILES\tTOTAL_MILES\tMILE_SHARE_PCT\tTAX_USD\tNET_BASE_YR\tIS_MANUAL_REF\tIS_FARE_NET_BASE_YR\tJOURNEY_BASE_YR_TOTAL\tSOURCE_LABEL");
+                    if (rows != null)
+                    {
+                        StringBuilder lineSb = new StringBuilder(320);
+                        foreach (PastGivenGroupFareRow r in rows)
+                        {
+                            if (r == null) continue;
+                            lineSb.Clear();
+                            lineSb.Append(CleanTsv(r.RequestNo)).Append('\t')
+                                  .Append(CleanTsv(r.AgencyName)).Append('\t')
+                                  .Append(CleanTsv(r.MarketSemiRoute)).Append('\t')
+                                  .Append(CleanTsv(r.FlightDateText)).Append('\t')
+                                  .Append(CleanTsv(r.FlightYm)).Append('\t')
+                                  .Append(r.PaxCount.ToString(CultureInfo.InvariantCulture)).Append('\t')
+                                  .Append(r.GivenUnitFare.ToString("0.##", CultureInfo.InvariantCulture)).Append('\t')
+                                  .Append(r.TotalAmount.ToString("0.##", CultureInfo.InvariantCulture)).Append('\t')
+                                  .Append(CleanTsv(r.Currency)).Append('\t')
+                                  .Append(CleanTsv(r.ResClass)).Append('\t')
+                                  .Append(CleanTsv(r.Status)).Append('\t')
+                                  .Append(CleanTsv(r.OfferDateText)).Append('\t')
+                                  .Append(CleanTsv(r.Notes)).Append('\t')
+                                  .Append(CleanTsv(r.FullRequestRoutes)).Append('\t')
+                                  .Append(r.SegmentCount.ToString(CultureInfo.InvariantCulture)).Append('\t')
+                                  .Append(CleanTsv(r.GroupCategory)).Append('\t')
+                                  .Append(r.RouteMiles.ToString(CultureInfo.InvariantCulture)).Append('\t')
+                                  .Append(r.TotalJourneyMiles.ToString(CultureInfo.InvariantCulture)).Append('\t')
+                                  .Append(r.MileageSharePct.ToString("0.##", CultureInfo.InvariantCulture)).Append('\t')
+                                  .Append(r.TaxUsd.ToString("0.##", CultureInfo.InvariantCulture)).Append('\t')
+                                  .Append(r.NetBaseYrUnitFare.ToString("0.##", CultureInfo.InvariantCulture)).Append('\t')
+                                  .Append("1").Append('\t')
+                                  .Append(r.IsFareNetBaseYr ? "1" : "0").Append('\t')
+                                  .Append(r.JourneyBaseYrTotal.ToString("0.##", CultureInfo.InvariantCulture)).Append('\t')
+                                  .Append(CleanTsv(string.IsNullOrWhiteSpace(r.SourceLabel) ? "Manuel Series" : r.SourceLabel));
+                            sw.WriteLine(lineSb.ToString());
+                        }
+                    }
+                }
+            }
+            catch { }
+        }
+
+        public static List<PastGivenGroupFareRow> LoadManualSeriesReferencesFromCache()
+        {
+            List<PastGivenGroupFareRow> list = new List<PastGivenGroupFareRow>();
+            if (!File.Exists(ManualSeriesRefsCacheFilePath))
+                return list;
+            try
+            {
+                using (FileStream fs = new FileStream(ManualSeriesRefsCacheFilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 65536))
+                using (StreamReader sr = new StreamReader(fs, Encoding.UTF8, true, 65536))
+                {
+                    string headerLine = sr.ReadLine();
+                    if (headerLine == null) return list;
+
+                    string line;
+                    while ((line = sr.ReadLine()) != null)
+                    {
+                        if (string.IsNullOrWhiteSpace(line)) continue;
+                        string[] p = line.Split('\t');
+                        if (p.Length < 7) continue;
+
+                        string reqNo = p[0].Trim();
+                        string agt = p[1].Trim();
+                        string route = NormalizeMarketSemiRoute(p[2]);
+                        string ymd = p[3].Trim();
+                        string ym = p[4].Trim();
+                        int pax = 1;
+                        int.TryParse(p[5].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out pax);
+                        double unitFare = ParseFlexibleDouble(p[6]);
+                        double totalAmt = p.Length > 7 ? ParseFlexibleDouble(p[7]) : (unitFare * pax);
+                        string cur = p.Length > 8 && !string.IsNullOrWhiteSpace(p[8]) ? p[8].Trim() : "USD";
+                        string cls = p.Length > 9 ? p[9].Trim() : "";
+                        string st = p.Length > 10 ? p[10].Trim() : "MANUEL";
+                        string offDt = p.Length > 11 ? p[11].Trim() : "";
+                        string notes = p.Length > 12 ? p[12].Trim() : "";
+                        string fullRoutes = p.Length > 13 ? p[13].Trim() : "";
+                        int segCnt = 1;
+                        if (p.Length > 14) int.TryParse(p[14].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out segCnt);
+                        string grpCat = p.Length > 15 && !string.IsNullOrWhiteSpace(p[15]) ? p[15].Trim() : "Seri";
+                        int rMiles = 0;
+                        if (p.Length > 16) int.TryParse(p[16].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out rMiles);
+                        int totMiles = 0;
+                        if (p.Length > 17) int.TryParse(p[17].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out totMiles);
+                        double sharePct = p.Length > 18 ? ParseFlexibleDouble(p[18]) : 100.0;
+                        double taxUsd = p.Length > 19 ? ParseFlexibleDouble(p[19]) : 0.0;
+                        double netBaseYr = p.Length > 20 ? ParseFlexibleDouble(p[20]) : Math.Max(0.0, Math.Round(unitFare - taxUsd, 2));
+                        bool isNetBaseYr = p.Length <= 22 || p[22].Trim() != "0";
+                        double journeyBaseYr = p.Length > 23 ? ParseFlexibleDouble(p[23]) : netBaseYr;
+                        string srcLabel = p.Length > 24 && !string.IsNullOrWhiteSpace(p[24]) ? p[24].Trim() : "Manuel Series";
+
+                        DateTime dt;
+                        DateTime? dtNull = null;
+                        if (TryParseFlexibleDate(ymd, out dt))
+                            dtNull = dt;
+
+                        int yVal = dtNull.HasValue ? dtNull.Value.Year : 0;
+                        int mVal = dtNull.HasValue ? dtNull.Value.Month : 0;
+                        int dVal = dtNull.HasValue ? dtNull.Value.Day : 0;
+                        if ((yVal <= 0 || mVal <= 0) && !string.IsNullOrEmpty(ym))
+                        {
+                            int ymY, ymM;
+                            NormalizeFlightYm(ym, dtNull, out ymY, out ymM);
+                            if (yVal <= 0) yVal = ymY;
+                            if (mVal <= 0) mVal = ymM;
+                        }
+
+                        list.Add(new PastGivenGroupFareRow
+                        {
+                            RequestNo = reqNo,
+                            AgencyName = agt,
+                            MarketSemiRoute = route,
+                            FullRequestRoutes = !string.IsNullOrEmpty(fullRoutes) ? fullRoutes : route,
+                            SegmentCount = Math.Max(1, segCnt),
+                            FlightDateText = ymd,
+                            ParsedFlightDate = dtNull,
+                            FlightYm = ym,
+                            Year = yVal,
+                            Month = mVal,
+                            Day = dVal,
+                            PaxCount = Math.Max(1, pax),
+                            GivenUnitFare = unitFare,
+                            GrossTotalUnitFare = unitFare,
+                            TaxUsd = taxUsd,
+                            NetBaseYrUnitFare = netBaseYr,
+                            TotalAmount = totalAmt,
+                            Currency = cur,
+                            ResClass = cls,
+                            GroupCategory = grpCat,
+                            RouteMiles = rMiles > 0 ? rMiles : RouteMileageAndTaxManager.GetRouteMiles(route),
+                            TotalJourneyMiles = totMiles > 0 ? totMiles : rMiles,
+                            MileageSharePct = sharePct > 0 ? sharePct : 100.0,
+                            Status = st,
+                            OfferDateText = offDt,
+                            Notes = notes,
+                            IsManualReference = true,
+                            IsFareNetBaseYr = isNetBaseYr,
+                            JourneyBaseYrTotal = journeyBaseYr > 0 ? journeyBaseYr : netBaseYr,
+                            SourceLabel = srcLabel
+                        });
+                    }
+                }
+                return list;
+            }
+            catch
+            {
+                return new List<PastGivenGroupFareRow>();
+            }
+        }
+
         private static string CleanTsv(string s)
         {
             if (string.IsNullOrEmpty(s)) return "";
@@ -240,7 +396,8 @@ namespace FareWizard
             List<PastGivenGroupFareRow> pastGivenFares,
             int aircraftCapacity = DefaultAircraftSeats,
             List<RoutePeakDateRule> peakRules = null,
-            List<RouteTaxUsdEntry> taxEntries = null)
+            List<RouteTaxUsdEntry> taxEntries = null,
+            ManualReferencePricingOptions manualRefOptions = null)
         {
             List<FareWizardAnalysisResult> results = new List<FareWizardAnalysisResult>();
             if (requests == null || requests.Count == 0)
@@ -331,7 +488,7 @@ namespace FareWizard
                 if (!givenByRoute.TryGetValue(normRoute, out routeGiven))
                     routeGiven = emptyGiven;
 
-                FareWizardAnalysisResult res = AnalyzeSingleRequest(req, routePast, routeFw, routeGiven, cap, activePeaks, activeTaxes);
+                FareWizardAnalysisResult res = AnalyzeSingleRequest(req, routePast, routeFw, routeGiven, cap, activePeaks, activeTaxes, manualRefOptions);
                 results.Add(res);
             }
 
@@ -345,7 +502,8 @@ namespace FareWizard
             List<PastGivenGroupFareRow> pastGivenFares,
             int aircraftCapacity = DefaultAircraftSeats,
             List<RoutePeakDateRule> peakRules = null,
-            List<RouteTaxUsdEntry> taxEntries = null)
+            List<RouteTaxUsdEntry> taxEntries = null,
+            ManualReferencePricingOptions manualRefOptions = null)
         {
             int cap = aircraftCapacity > 0 ? aircraftCapacity : DefaultAircraftSeats;
             string route = NormalizeMarketSemiRoute(req.MarketSemiRoute);
@@ -789,7 +947,7 @@ namespace FareWizard
 
             // 3. Grup Ücretleri Havuzu Eşleşmesi (Tüm Parkurlar + Seri/Hac-Umre/Münferit + Aynı Takvim Günü + Aynı DOW + Kaydırılmış Ramazan/Kurban Bayramı)
             List<PastGivenGroupFareRow> routeGiven = (pastGivenFares ?? new List<PastGivenGroupFareRow>())
-                .Where(x => x != null && string.Equals(x.MarketSemiRoute, route, StringComparison.OrdinalIgnoreCase) && x.GivenUnitFare > 0)
+                .Where(x => x != null && string.Equals(x.MarketSemiRoute, route, StringComparison.OrdinalIgnoreCase) && (x.GivenUnitFare > 0 || x.NetBaseYrUnitFare > 0))
                 .ToList();
 
             if (routeGiven.Count > 0)
@@ -803,13 +961,21 @@ namespace FareWizard
                         g.GroupCategory = RouteMileageAndTaxManager.ClassifyGroupCategoryByClass(g.ResClass);
                     if (g.RouteMiles <= 0)
                         g.RouteMiles = routeMiles;
-                    if (g.GrossTotalUnitFare <= 0)
-                        g.GrossTotalUnitFare = g.GivenUnitFare;
                     if (g.Year <= 0 && g.ParsedFlightDate.HasValue)
                         g.Year = g.ParsedFlightDate.Value.Year;
                     double tUsd = g.TaxUsd > 0 ? g.TaxUsd : routeTaxUsd;
                     g.TaxUsd = Math.Round(tUsd, 2);
-                    g.NetBaseYrUnitFare = Math.Max(0.0, Math.Round(g.GrossTotalUnitFare - g.TaxUsd, 2));
+                    if (g.IsFareNetBaseYr && g.NetBaseYrUnitFare > 0.0)
+                    {
+                        g.GrossTotalUnitFare = Math.Round(g.NetBaseYrUnitFare + g.TaxUsd, 2);
+                        g.GivenUnitFare = g.GrossTotalUnitFare;
+                    }
+                    else
+                    {
+                        if (g.GrossTotalUnitFare <= 0)
+                            g.GrossTotalUnitFare = g.GivenUnitFare;
+                        g.NetBaseYrUnitFare = Math.Max(0.0, Math.Round(g.GrossTotalUnitFare - g.TaxUsd, 2));
+                    }
                 }
 
                 int pivotYear = reqYear > 0 ? reqYear : DateTime.Today.Year;
@@ -1475,12 +1641,349 @@ namespace FareWizard
                 "Düşük Ücretler Ort. (LOW): {0:0} {2} [+{3:0}$ Vergi = {4:0} {2}]  |  Yüksek Ücretler Ort. (HIGH): {1:0} {2} [+{3:0}$ Vergi = {5:0} {2}]",
                 lowBaseYr, highBaseYr, res.Currency, roundedTax, res.RecommendedLowTotalWithTax, res.RecommendedHighTotalWithTax);
 
+            // 5A-3. MANUEL SERIES REFERANS ÇAPASI (Geçen yıl aynı dönem/acenteye verilen kademeleri koruyup yıllık artış + talep/Peak farkıyla güncelle)
+            ApplyManualSeriesReferenceAnchor(res, req, routeGiven, reqMonth, reqYear, matchedPeakRule, manualRefOptions);
+
             // 5B. Bacak Bazlı Aylık Analiz Tablo Verilerini ve Anlatımını (Geçmiş Dönem Aylık & İleri Tarihli Aylık) Hazırla
             PopulateLegMonthlyBreakdownAndNarrative(res, routePast, routeForward, routeGiven, reqMonth, reqYear, cap);
 
             // 6. DETAYLI YIELD MANAGEMENT ANALİZ YORUMU OLUŞTUR
             res.YieldCommentary = BuildDetailedYieldCommentary(res);
             return res;
+        }
+
+        private static string NormalizeAgencyMatchKey(string agencyName)
+        {
+            if (string.IsNullOrWhiteSpace(agencyName))
+                return "";
+            string s = agencyName.Trim().ToUpperInvariant()
+                .Replace("İ", "I").Replace("ı", "I")
+                .Replace("Ş", "S").Replace("ş", "S")
+                .Replace("Ğ", "G").Replace("ğ", "G")
+                .Replace("Ü", "U").Replace("ü", "U")
+                .Replace("Ö", "O").Replace("ö", "O")
+                .Replace("Ç", "C").Replace("ç", "C");
+            s = Regex.Replace(s, @"[^A-Z0-9\s]", " ");
+            string[] stopWords = new string[] { "TURIZM", "TOURISM", "TRAVEL", "SEYAHAT", "TOURS", "TOUR", "TUR", "ACENTE", "AGENCY", "TALEBI", "LTD", "STI", "TIC", "SAN", "AS", "LLC", "INC", "GMBH", "CO" };
+            string[] tokens = s.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            List<string> kept = new List<string>();
+            for (int i = 0; i < tokens.Length; i++)
+            {
+                string tk = tokens[i];
+                bool isStop = false;
+                for (int j = 0; j < stopWords.Length; j++)
+                {
+                    if (tk == stopWords[j]) { isStop = true; break; }
+                }
+                if (!isStop && tk.Length > 0)
+                    kept.Add(tk);
+            }
+            return string.Join(" ", kept.ToArray()).Trim();
+        }
+
+        private static bool AgencyNamesMatch(string a, string b)
+        {
+            string ka = NormalizeAgencyMatchKey(a);
+            string kb = NormalizeAgencyMatchKey(b);
+            if (string.IsNullOrEmpty(ka) || string.IsNullOrEmpty(kb))
+                return false;
+            if (string.Equals(ka, kb, StringComparison.OrdinalIgnoreCase))
+                return true;
+            if (ka.Length >= 4 && kb.Length >= 4 && (ka.Contains(kb) || kb.Contains(ka)))
+                return true;
+            return false;
+        }
+
+        private static void GetSeasonalPeriodWindow(int month, out int startMonth, out int endMonth, out string label)
+        {
+            if (month >= 1 && month <= 4)
+            {
+                startMonth = 1;
+                endMonth = 4;
+                label = "Oca-Nis";
+            }
+            else if (month >= 5 && month <= 8)
+            {
+                startMonth = 5;
+                endMonth = 8;
+                label = "May-Ağu";
+            }
+            else if (month >= 9 && month <= 12)
+            {
+                startMonth = 9;
+                endMonth = 12;
+                label = "Eyl-Ara";
+            }
+            else
+            {
+                startMonth = 1;
+                endMonth = 12;
+                label = "Tüm Yıl";
+            }
+        }
+
+        private static void ApplyManualSeriesReferenceAnchor(
+            FareWizardAnalysisResult res,
+            AgencyFareRequestInput req,
+            List<PastGivenGroupFareRow> routeGiven,
+            int reqMonth,
+            int reqYear,
+            RoutePeakDateRule matchedPeakRule,
+            ManualReferencePricingOptions manualRefOptions)
+        {
+            if (res == null || routeGiven == null || routeGiven.Count == 0)
+                return;
+
+            List<PastGivenGroupFareRow> allManualOnRoute = routeGiven
+                .Where(x => x != null && x.IsManualReference && x.NetBaseYrUnitFare > 0.0)
+                .ToList();
+
+            if (allManualOnRoute.Count == 0)
+                return;
+
+            ManualReferencePricingOptions opts = manualRefOptions ?? new ManualReferencePricingOptions();
+            int pivotYear = reqYear > 0 ? reqYear : DateTime.Today.Year;
+
+            // Mümkünse önceki yıllara (veya bugünden önceki) ait manuel kayıtları öncelikle baz al
+            List<PastGivenGroupFareRow> priorYearManual = allManualOnRoute
+                .Where(x => (x.Year > 0 && x.Year < pivotYear) || (x.ParsedFlightDate.HasValue && x.ParsedFlightDate.Value.Year < pivotYear))
+                .ToList();
+            List<PastGivenGroupFareRow> workingManual = priorYearManual.Count > 0 ? priorYearManual : allManualOnRoute;
+
+            int seasonStart, seasonEnd;
+            string seasonLabel;
+            GetSeasonalPeriodWindow(reqMonth, out seasonStart, out seasonEnd, out seasonLabel);
+
+            List<PastGivenGroupFareRow> sameAgencyAll = workingManual
+                .Where(x => AgencyNamesMatch(req != null ? req.AgencyName : "", x.AgencyName))
+                .ToList();
+            List<PastGivenGroupFareRow> sameAgencySeason = reqMonth > 0
+                ? sameAgencyAll.Where(x => x.Month >= seasonStart && x.Month <= seasonEnd).ToList()
+                : sameAgencyAll;
+            List<PastGivenGroupFareRow> anyAgencySeason = reqMonth > 0
+                ? workingManual.Where(x => x.Month >= seasonStart && x.Month <= seasonEnd).ToList()
+                : workingManual;
+
+            List<PastGivenGroupFareRow> matchedPool;
+            string matchScope;
+            if (sameAgencySeason.Count > 0)
+            {
+                matchedPool = sameAgencySeason;
+                matchScope = "Aynı Acente • " + seasonLabel;
+            }
+            else if (anyAgencySeason.Count > 0)
+            {
+                matchedPool = anyAgencySeason;
+                matchScope = "Aynı Parkur • " + seasonLabel;
+            }
+            else if (sameAgencyAll.Count > 0)
+            {
+                matchedPool = sameAgencyAll;
+                matchScope = "Aynı Acente • Tüm Yıl";
+            }
+            else
+            {
+                matchedPool = workingManual;
+                matchScope = "Aynı Parkur • Tüm Yıl";
+            }
+
+            List<PastGivenGroupFareRow> exactMonthRows = reqMonth > 0
+                ? matchedPool.Where(x => x.Month == reqMonth).ToList()
+                : new List<PastGivenGroupFareRow>();
+
+            // Eşleşen manuel referans kayıtlarını ücret ve tarih sırasıyla kaydet
+            res.MatchedManualReferenceFares = matchedPool
+                .OrderByDescending(x => x.Year)
+                .ThenBy(x => x.Month)
+                .ThenBy(x => x.Day)
+                .Take(12)
+                .ToList();
+            res.ManualReferenceMatchScope = matchScope;
+            res.ManualReferenceMatchCount = matchedPool.Count;
+
+            // Geçmiş manuel kademeleri tespit et (yakın ücretleri %3.5 / 3$ toleransla kümele)
+            List<PastGivenGroupFareRow> sortedByFare = matchedPool.OrderBy(x => x.NetBaseYrUnitFare).ToList();
+            List<List<PastGivenGroupFareRow>> clusters = new List<List<PastGivenGroupFareRow>>();
+            foreach (PastGivenGroupFareRow row in sortedByFare)
+            {
+                if (clusters.Count == 0)
+                {
+                    clusters.Add(new List<PastGivenGroupFareRow> { row });
+                }
+                else
+                {
+                    List<PastGivenGroupFareRow> lastCluster = clusters[clusters.Count - 1];
+                    double clusterAvg = lastCluster.Average(x => x.NetBaseYrUnitFare);
+                    double tol = Math.Max(3.0, clusterAvg * 0.035);
+                    if (Math.Abs(row.NetBaseYrUnitFare - clusterAvg) <= tol)
+                    {
+                        lastCluster.Add(row);
+                    }
+                    else
+                    {
+                        clusters.Add(new List<PastGivenGroupFareRow> { row });
+                    }
+                }
+            }
+
+            List<PastGivenGroupFareRow> lowCluster = clusters[0];
+            List<PastGivenGroupFareRow> highCluster = clusters[clusters.Count - 1];
+            bool hasMultiTierHistory = clusters.Count >= 2;
+
+            double pastLowLeg = lowCluster.Average(x => x.NetBaseYrUnitFare);
+            double pastHighLeg = hasMultiTierHistory
+                ? highCluster.Average(x => x.NetBaseYrUnitFare)
+                : Math.Max(pastLowLeg + 6.0, pastLowLeg * 1.08);
+
+            double pastLowJourney = lowCluster.Average(x => x.JourneyBaseYrTotal > 0 ? x.JourneyBaseYrTotal : x.NetBaseYrUnitFare);
+            double pastHighJourney = hasMultiTierHistory
+                ? highCluster.Average(x => x.JourneyBaseYrTotal > 0 ? x.JourneyBaseYrTotal : x.NetBaseYrUnitFare)
+                : pastLowJourney;
+
+            res.ManualReferencePastLowLeg = Math.Round(pastLowLeg, 0, MidpointRounding.AwayFromZero);
+            res.ManualReferencePastHighLeg = Math.Round(pastHighLeg, 0, MidpointRounding.AwayFromZero);
+            res.ManualReferencePastLowJourney = Math.Round(pastLowJourney, 0, MidpointRounding.AwayFromZero);
+            res.ManualReferencePastHighJourney = Math.Round(pastHighJourney, 0, MidpointRounding.AwayFromZero);
+
+            if (!opts.Enabled)
+            {
+                res.UsedManualReferenceAnchor = false;
+                res.ManualReferenceAnchorNote = string.Format(CultureInfo.InvariantCulture,
+                    "{0} ({1} kayıt • Geçmiş Toplam Base+YR: {2:0}{3}) — Referans çapası kapalı (bilgi amaçlı)",
+                    matchScope, matchedPool.Count, res.ManualReferencePastLowJourney,
+                    hasMultiTierHistory ? ("-" + res.ManualReferencePastHighJourney.ToString("0", CultureInfo.InvariantCulture) + " " + res.Currency) : (" " + res.Currency));
+                return;
+            }
+
+            // Yıllık artış (YoY) uygula (% veya yolculuk toplamı $ olarak bacak mil payına göre)
+            double avgLegShare = matchedPool.Average(x => x.MileageSharePct > 0.0 ? (x.MileageSharePct / 100.0) : (1.0 / Math.Max(1, x.SegmentCount)));
+            if (avgLegShare < 0.15) avgLegShare = 0.15;
+            if (avgLegShare > 1.0) avgLegShare = 1.0;
+
+            double yoyLow;
+            double yoyHigh;
+            string yoyLabel;
+            if (string.Equals(opts.YoYMode, "USD", StringComparison.OrdinalIgnoreCase))
+            {
+                double legDelta = opts.YoYValue * avgLegShare;
+                yoyLow = pastLowLeg + legDelta;
+                yoyHigh = pastHighLeg + legDelta;
+                yoyLabel = string.Format(CultureInfo.InvariantCulture, "{0:+0.##;-0.##;0}$", opts.YoYValue);
+            }
+            else
+            {
+                double mult = 1.0 + (opts.YoYValue / 100.0);
+                yoyLow = pastLowLeg * mult;
+                yoyHigh = pastHighLeg * mult;
+                yoyLabel = string.Format(CultureInfo.InvariantCulture, "{0:+0.#;-0.#;0}%", opts.YoYValue);
+            }
+
+            // Güncel doluluk, ikame ve Peak/Bayram etkisi (ölçülü ve şeffaf)
+            double demandAdjPct = 0.0;
+            List<string> demandTags = new List<string>();
+            if (res.IsReligiousHolidayRequest)
+            {
+                demandAdjPct += 6.0;
+                demandTags.Add("Bayram +%6");
+            }
+            else if (res.IsPeakDate)
+            {
+                double pkLift = (matchedPeakRule != null && matchedPeakRule.PremiumPct > 0)
+                    ? Math.Min(8.0, Math.Max(4.0, Math.Round(matchedPeakRule.PremiumPct * 0.4, 0, MidpointRounding.AwayFromZero)))
+                    : 5.0;
+                demandAdjPct += pkLift;
+                demandTags.Add(string.Format(CultureInfo.InvariantCulture, "Peak +%{0:0}", pkLift));
+            }
+
+            if (res.DisplacedRetailSeats > 0 || (res.HasForwardDailyMatch && res.ForwardDailyLfPct >= 75.0))
+            {
+                demandAdjPct += 3.0;
+                demandTags.Add("Yüksek Doluluk/İkame +%3");
+            }
+            else if (!res.IsPeakDate && !res.IsReligiousHolidayRequest &&
+                     (res.HasPastDailyMatch || res.HasPastMonthlyMatch) &&
+                     res.ReferenceLfPct > 0 && res.ReferenceLfPct < 65.0 &&
+                     (!res.HasForwardDailyMatch || res.ForwardDailyLfPct < 35.0))
+            {
+                demandAdjPct -= 2.0;
+                demandTags.Add("Düşük Doluluk -%2");
+            }
+
+            double demandMult = 1.0 + (demandAdjPct / 100.0);
+            double finalLow = Math.Max(10.0, Math.Round(yoyLow * demandMult, 0, MidpointRounding.AwayFromZero));
+            double finalHigh = Math.Max(finalLow + 5.0, Math.Round(yoyHigh * demandMult, 0, MidpointRounding.AwayFromZero));
+
+            // Birincil önerilen seviye: exact-month geçmişi üst kademedeyse veya Peak/Bayram/İkame varsa HIGH; aksi halde LOW
+            double primaryBaseYr = finalLow;
+            if (hasMultiTierHistory)
+            {
+                if (exactMonthRows.Count > 0)
+                {
+                    double exactAvg = exactMonthRows.Average(x => x.NetBaseYrUnitFare);
+                    double midPoint = (pastLowLeg + pastHighLeg) / 2.0;
+                    if (exactAvg >= midPoint)
+                        primaryBaseYr = finalHigh;
+                }
+                else if (res.IsPeakDate || res.IsReligiousHolidayRequest || res.DisplacedRetailSeats > 0 || res.ReferenceLfPct >= 88.0)
+                {
+                    primaryBaseYr = finalHigh;
+                }
+            }
+            else if (res.IsPeakDate || res.IsReligiousHolidayRequest || res.DisplacedRetailSeats > 0)
+            {
+                primaryBaseYr = Math.Round((finalLow + finalHigh) / 2.0, 0, MidpointRounding.AwayFromZero);
+            }
+
+            double roundedTax = Math.Round(res.RouteTaxUsd, 0, MidpointRounding.AwayFromZero);
+            res.RouteTaxUsd = roundedTax;
+            res.RecommendedLowBaseYr = finalLow;
+            res.RecommendedHighBaseYr = finalHigh;
+            res.RecommendedLowTotalWithTax = Math.Round(finalLow + roundedTax, 0, MidpointRounding.AwayFromZero);
+            res.RecommendedHighTotalWithTax = Math.Round(finalHigh + roundedTax, 0, MidpointRounding.AwayFromZero);
+
+            res.RecommendedTierCount = 2;
+            res.Tier1Fare = finalLow;
+            res.Tier1TotalWithTax = res.RecommendedLowTotalWithTax;
+            res.Tier1Label = hasMultiTierHistory ? "LOW (Geçmiş Alt Kademe Referansı)" : "LOW (Manuel Referans Baz)";
+            res.Tier2Fare = finalHigh;
+            res.Tier2TotalWithTax = res.RecommendedHighTotalWithTax;
+            res.Tier2Label = hasMultiTierHistory ? "HIGH (Geçmiş Üst Kademe Referansı)" : "HIGH (Manuel Referans Üst Band)";
+            res.Tier3Fare = null;
+            res.Tier3TotalWithTax = null;
+
+            res.PrimaryRecommendedFare = primaryBaseYr;
+            res.PrimaryRecommendedBaseYr = primaryBaseYr;
+            res.PrimaryRecommendedTotalWithTax = Math.Round(primaryBaseYr + roundedTax, 0, MidpointRounding.AwayFromZero);
+
+            res.UsedManualReferenceAnchor = true;
+            res.ManualReferenceYoYAppliedText = demandTags.Count > 0
+                ? (yoyLabel + " + " + string.Join(", ", demandTags.ToArray()))
+                : yoyLabel;
+
+            string pastRangeTxt = hasMultiTierHistory
+                ? string.Format(CultureInfo.InvariantCulture, "Toplam {0:0}-{1:0} {2} (Bacak: {3:0}-{4:0} {2})",
+                    res.ManualReferencePastLowJourney, res.ManualReferencePastHighJourney, res.Currency,
+                    res.ManualReferencePastLowLeg, res.ManualReferencePastHighLeg)
+                : string.Format(CultureInfo.InvariantCulture, "Toplam {0:0} {1} (Bacak: {2:0} {1})",
+                    res.ManualReferencePastLowJourney, res.Currency, res.ManualReferencePastLowLeg);
+
+            res.ManualReferenceAnchorNote = string.Format(CultureInfo.InvariantCulture,
+                "{0} ({1} kayıt) | Geçmiş: {2} ➔ Güncelleme ({3}) ➔ Bacak Base+YR: {4:0}-{5:0} {6}",
+                matchScope, matchedPool.Count, pastRangeTxt, res.ManualReferenceYoYAppliedText, finalLow, finalHigh, res.Currency);
+
+            res.FormattedTiersSummary = string.Format(CultureInfo.InvariantCulture,
+                "LOW: {0:0} {2} (Toplam: {3:0} {2})  |  HIGH: {1:0} {2} (Toplam: {4:0} {2})",
+                finalLow, finalHigh, res.Currency, res.RecommendedLowTotalWithTax, res.RecommendedHighTotalWithTax);
+            res.LowHighCalculationNote = string.Format(CultureInfo.InvariantCulture,
+                "⭐ Manuel Series Ref ({0}): LOW {1:0} {3} [+{4:0}$ Vergi = {5:0}] | HIGH {2:0} {3} [+{4:0}$ Vergi = {6:0}]",
+                res.ManualReferenceYoYAppliedText, finalLow, finalHigh, res.Currency, roundedTax,
+                res.RecommendedLowTotalWithTax, res.RecommendedHighTotalWithTax);
+
+            string anchorPrefix = "⭐ MANUEL REF (" + matchScope + ")";
+            if (string.IsNullOrWhiteSpace(res.StrategyBadge))
+                res.StrategyBadge = anchorPrefix;
+            else if (!res.StrategyBadge.Contains("MANUEL REF"))
+                res.StrategyBadge = anchorPrefix + " | " + res.StrategyBadge;
         }
 
     }

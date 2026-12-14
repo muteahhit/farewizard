@@ -39,6 +39,7 @@ namespace FareWizard
         private List<CompanyFlightMetricRow> _wizPastFlights = new List<CompanyFlightMetricRow>();
         private List<CompanyFlightMetricRow> _wizForwardFlights = new List<CompanyFlightMetricRow>();
         private List<PastGivenGroupFareRow> _wizPastGivenFares = new List<PastGivenGroupFareRow>();
+        private List<PastGivenGroupFareRow> _wizManualSeriesRefs = new List<PastGivenGroupFareRow>();
         private List<AgencyFareRequestInput> _wizAgencyRequests = new List<AgencyFareRequestInput>();
         private List<FareWizardAnalysisResult> _wizAnalysisResults = new List<FareWizardAnalysisResult>();
         private List<RoundtripFareWizardSummary> _wizRoundtripResults = new List<RoundtripFareWizardSummary>();
@@ -52,6 +53,11 @@ namespace FareWizard
         // Sol Panel Kontrolleri
         private Label _lblWizPastFlightsStatus;
         private Label _lblWizForwardFlightsStatus;
+        private Label _lblWizManualRefStatus;
+        private CheckBox _chkWizManualRefEnabled;
+        private NumericUpDown _numWizManualYoYValue;
+        private ComboBox _cmbWizManualYoYMode;
+        private bool _suppressManualRefUiEvents = false;
         private Label _lblWizPastGivenStatusBadge;
         private Label _lblWizAgencyReqStatus;
         private TextBox _txtWizQuickRoute;
@@ -72,6 +78,7 @@ namespace FareWizard
         // 2. Alt Sekme: Grup Ücretleri Havuzu Kontrolleri
         private Label _lblWizPoolSummaryBanner;
         private TextBox _txtWizPoolSearch;
+        private ComboBox _cmbWizPoolSourceFilter;
         private ComboBox _cmbWizPoolCategoryFilter;
         private ComboBox _cmbWizPoolPeriodFilter;
         private ListView _lvWizardPastGivenFares;
@@ -101,9 +108,10 @@ namespace FareWizard
 
         private Panel BuildFareWizardTabPage()
         {
-            // Hafif kuralları (Peak ve Vergi) hemen yükle, büyük uçuş/ücret önbelleklerini ise açılışı hızlandırmak için arka planda yükle
+            // Hafif kuralları (Peak, Vergi ve Manuel Series Referansları) hemen yükle, büyük uçuş/ücret önbelleklerini ise açılışı hızlandırmak için arka planda yükle
             _wizPeakRules = RouteMileageAndTaxManager.LoadRoutePeakRules();
             _wizTaxEntries = RouteMileageAndTaxManager.LoadRouteTaxesUsd();
+            _wizManualSeriesRefs = GroupFareWizardEngine.LoadManualSeriesReferencesFromCache();
 
             Panel page = new Panel
             {
@@ -415,14 +423,15 @@ namespace FareWizard
             Panel leftColumn = new Panel
             {
                 Dock = DockStyle.Left,
-                Width = 376,
+                Width = 384,
+                AutoScroll = true,
                 BackColor = Color.Transparent
             };
 
             // -----------------------------------------------------------------
             // KART 1: ŞİRKET UÇUŞ VERİLERİ (GEÇMİŞ & İLERİ TARİHLİ RAPORLAR)
             // -----------------------------------------------------------------
-            Panel cardCompanyData = CreateStyledCard(DockStyle.Top, 206);
+            Panel cardCompanyData = CreateStyledCard(DockStyle.Top, 174);
             AddCardHeaderWithAction(cardCompanyData, "1. ŞİRKET UÇUŞ RAPORLARI (LF & UNIT_REV)", true,
                 "🗑 Sıfırla", (s, e) => ClearWizardCompanyDataPools());
 
@@ -432,7 +441,7 @@ namespace FareWizard
                 UseMnemonic = false,
                 Location = new Point(12, 34),
                 AutoSize = true,
-                Font = new Font("Segoe UI", 8.25f, FontStyle.Bold),
+                Font = new Font("Segoe UI", 8f, FontStyle.Bold),
                 ForeColor = BrandNavy
             };
             cardCompanyData.Controls.Add(lblPastTitle);
@@ -441,31 +450,31 @@ namespace FareWizard
             {
                 Text = "📂 Dosya Yükle",
                 UseMnemonic = false,
-                Location = new Point(12, 52),
-                Size = new Size(124, 27),
+                Location = new Point(12, 51),
+                Size = new Size(120, 26),
                 BackColor = BrandNavy,
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 8f, FontStyle.Bold),
+                Font = new Font("Segoe UI", 7.85f, FontStyle.Bold),
                 Cursor = Cursors.Hand
             };
             btnLoadPast.FlatAppearance.BorderSize = 0;
             btnLoadPast.Click += (s, e) => LoadWizardCompanyReportDialog(false, false);
 
-            Button btnAppendPast = CreateUtilityButton("➕ Ekle", 140, 52, 64);
-            btnAppendPast.Height = 27;
+            Button btnAppendPast = CreateUtilityButton("➕ Ekle", 136, 51, 62);
+            btnAppendPast.Height = 26;
             btnAppendPast.Click += (s, e) => LoadWizardCompanyReportDialog(false, true);
 
             Button btnPivotPast = new Button
             {
                 Text = "⚡ Pivot Otomatik Çek",
                 UseMnemonic = false,
-                Location = new Point(208, 52),
-                Size = new Size(154, 27),
+                Location = new Point(202, 51),
+                Size = new Size(156, 26),
                 BackColor = Color.FromArgb(124, 58, 237),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 8f, FontStyle.Bold),
+                Font = new Font("Segoe UI", 7.85f, FontStyle.Bold),
                 Cursor = Cursors.Hand
             };
             btnPivotPast.FlatAppearance.BorderSize = 0;
@@ -476,9 +485,9 @@ namespace FareWizard
             {
                 Text = "⚪ Henüz geçmiş uçuş raporu yüklenmedi",
                 UseMnemonic = false,
-                Location = new Point(12, 82),
-                Size = new Size(350, 16),
-                Font = new Font("Segoe UI", 7.75f, FontStyle.Bold),
+                Location = new Point(12, 80),
+                Size = new Size(346, 15),
+                Font = new Font("Segoe UI", 7.5f, FontStyle.Bold),
                 ForeColor = BrandTextMuted
             };
 
@@ -486,9 +495,9 @@ namespace FareWizard
             {
                 Text = "📈 1B. İleri Tarihli Uçuşlar Raporu (Güncel LF & UNIT_REV):",
                 UseMnemonic = false,
-                Location = new Point(12, 102),
+                Location = new Point(12, 99),
                 AutoSize = true,
-                Font = new Font("Segoe UI", 8.25f, FontStyle.Bold),
+                Font = new Font("Segoe UI", 8f, FontStyle.Bold),
                 ForeColor = BrandNavy
             };
 
@@ -496,31 +505,31 @@ namespace FareWizard
             {
                 Text = "📂 Dosya Yükle",
                 UseMnemonic = false,
-                Location = new Point(12, 120),
-                Size = new Size(124, 27),
+                Location = new Point(12, 116),
+                Size = new Size(120, 26),
                 BackColor = Color.FromArgb(14, 116, 144),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 8f, FontStyle.Bold),
+                Font = new Font("Segoe UI", 7.85f, FontStyle.Bold),
                 Cursor = Cursors.Hand
             };
             btnLoadFw.FlatAppearance.BorderSize = 0;
             btnLoadFw.Click += (s, e) => LoadWizardCompanyReportDialog(true, false);
 
-            Button btnAppendFw = CreateUtilityButton("➕ Ekle", 140, 120, 64);
-            btnAppendFw.Height = 27;
+            Button btnAppendFw = CreateUtilityButton("➕ Ekle", 136, 116, 62);
+            btnAppendFw.Height = 26;
             btnAppendFw.Click += (s, e) => LoadWizardCompanyReportDialog(true, true);
 
             Button btnPivotFw = new Button
             {
                 Text = "⚡ Pivot Otomatik Çek",
                 UseMnemonic = false,
-                Location = new Point(208, 120),
-                Size = new Size(154, 27),
+                Location = new Point(202, 116),
+                Size = new Size(156, 26),
                 BackColor = Color.FromArgb(124, 58, 237),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 8f, FontStyle.Bold),
+                Font = new Font("Segoe UI", 7.85f, FontStyle.Bold),
                 Cursor = Cursors.Hand
             };
             btnPivotFw.FlatAppearance.BorderSize = 0;
@@ -531,20 +540,10 @@ namespace FareWizard
             {
                 Text = "⚪ Henüz ileri tarihli uçuş raporu yüklenmedi",
                 UseMnemonic = false,
-                Location = new Point(12, 150),
-                Size = new Size(350, 16),
-                Font = new Font("Segoe UI", 7.75f, FontStyle.Bold),
+                Location = new Point(12, 146),
+                Size = new Size(346, 15),
+                Font = new Font("Segoe UI", 7.5f, FontStyle.Bold),
                 ForeColor = BrandTextMuted
-            };
-
-            Label lblAutoCapRule = new Label
-            {
-                Text = "✈ Uçak Kapasitesi: Otomatik (Geçmiş: CAP/CYCLE • İleri: Kapasite/Konma)",
-                UseMnemonic = false,
-                Location = new Point(12, 174),
-                Size = new Size(350, 18),
-                Font = new Font("Segoe UI", 7.65f, FontStyle.Bold),
-                ForeColor = Color.FromArgb(14, 98, 45)
             };
 
             cardCompanyData.Controls.Add(btnLoadPast);
@@ -556,14 +555,110 @@ namespace FareWizard
             cardCompanyData.Controls.Add(btnAppendFw);
             cardCompanyData.Controls.Add(btnPivotFw);
             cardCompanyData.Controls.Add(_lblWizForwardFlightsStatus);
-            cardCompanyData.Controls.Add(lblAutoCapRule);
 
-            Panel spacer1 = new Panel { Dock = DockStyle.Top, Height = 6, BackColor = Color.Transparent };
+            Panel spacer1 = new Panel { Dock = DockStyle.Top, Height = 5, BackColor = Color.Transparent };
+
+            // -----------------------------------------------------------------
+            // KART 1C: ESKİ TALEPLER (PUSULA SERIES EXCEL — MANUEL ANA REFERANS)
+            // -----------------------------------------------------------------
+            Panel cardManualRef = CreateStyledCard(DockStyle.Top, 102);
+            AddCardHeaderWithAction(cardManualRef, "⭐ ESKİ TALEPLER (SERIES REF)", false,
+                "📋 2. Sekme", (s, e) => OpenManualSeriesInPoolTab());
+
+            Button btnUploadManualSeries = new Button
+            {
+                Text = "⭐ Series Excel Yükle",
+                UseMnemonic = false,
+                Location = new Point(12, 35),
+                Size = new Size(154, 26),
+                BackColor = Color.FromArgb(180, 110, 0),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 8f, FontStyle.Bold),
+                Cursor = Cursors.Hand
+            };
+            btnUploadManualSeries.FlatAppearance.BorderSize = 0;
+            btnUploadManualSeries.Click += (s, e) => LoadManualSeriesReferenceDialog(false);
+            _toolTip.SetToolTip(btnUploadManualSeries, "Pusula Series formatındaki eski talep Excel'ini yükler. Base+YR sütunundaki toplam vergisiz ücret segmentlere mil oranıyla dağıtılır ve yeni tekliflerde ana referans alınır.");
+
+            Button btnAppendManualSeries = CreateUtilityButton("➕ Ekle", 170, 35, 58);
+            btnAppendManualSeries.Height = 26;
+            btnAppendManualSeries.Click += (s, e) => LoadManualSeriesReferenceDialog(true);
+            _toolTip.SetToolTip(btnAppendManualSeries, "Mevcut manuel Series referans listesine ek Excel dosyaları ilave eder.");
+
+            _lblWizManualRefStatus = new Label
+            {
+                Text = "⚪ 0 kayıt",
+                UseMnemonic = false,
+                Location = new Point(232, 40),
+                Size = new Size(124, 16),
+                Font = new Font("Segoe UI", 7.35f, FontStyle.Bold),
+                ForeColor = BrandTextMuted
+            };
+
+            _suppressManualRefUiEvents = true;
+            _chkWizManualRefEnabled = new CheckBox
+            {
+                Text = "Referans Baz Al",
+                Checked = _config != null ? _config.ManualRefAnchorEnabled : true,
+                Location = new Point(12, 68),
+                Size = new Size(108, 22),
+                Font = new Font("Segoe UI", 7.75f, FontStyle.Bold),
+                ForeColor = BrandNavy
+            };
+            _chkWizManualRefEnabled.CheckedChanged += (s, e) => OnManualRefSettingsChanged();
+            _toolTip.SetToolTip(_chkWizManualRefEnabled, "Aktifken geçen yıl aynı parkur/dönemde verilen manuel Series ücret kademeleri (örn. 350-400$) ana referans alınır.");
+
+            Label lblYoY = new Label
+            {
+                Text = "Yıllık Artış:",
+                UseMnemonic = false,
+                Location = new Point(122, 71),
+                AutoSize = true,
+                Font = new Font("Segoe UI", 7.65f, FontStyle.Bold),
+                ForeColor = BrandNavy
+            };
+
+            decimal initYoYVal = _config != null ? (decimal)Math.Max(-50.0, Math.Min(500.0, _config.ManualRefYoYIncreaseValue)) : 3m;
+            _numWizManualYoYValue = new NumericUpDown
+            {
+                Location = new Point(188, 68),
+                Size = new Size(50, 22),
+                Minimum = -50,
+                Maximum = 500,
+                DecimalPlaces = 0,
+                Value = initYoYVal,
+                Font = new Font("Segoe UI", 8f, FontStyle.Bold)
+            };
+            _numWizManualYoYValue.ValueChanged += (s, e) => OnManualRefSettingsChanged();
+
+            _cmbWizManualYoYMode = new ComboBox
+            {
+                Location = new Point(242, 68),
+                Size = new Size(114, 22),
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                Font = new Font("Segoe UI", 7.75f, FontStyle.Bold)
+            };
+            _cmbWizManualYoYMode.Items.AddRange(new object[] { "% (Yüzde Artış)", "$ (Toplam Artış)" });
+            _cmbWizManualYoYMode.SelectedIndex = (_config != null && string.Equals(_config.ManualRefYoYIncreaseMode, "USD", StringComparison.OrdinalIgnoreCase)) ? 1 : 0;
+            _cmbWizManualYoYMode.SelectedIndexChanged += (s, e) => OnManualRefSettingsChanged();
+            _toolTip.SetToolTip(_cmbWizManualYoYMode, "% seçiliyse geçen yıl ücretine yüzdesel artış uygulanır (örn. +%3).\n$ seçiliyse yolculuk toplamına sabit USD eklenir (örn. +10$ ➔ 350-400$ yerine 360-410$).");
+            _suppressManualRefUiEvents = false;
+
+            cardManualRef.Controls.Add(btnUploadManualSeries);
+            cardManualRef.Controls.Add(btnAppendManualSeries);
+            cardManualRef.Controls.Add(_lblWizManualRefStatus);
+            cardManualRef.Controls.Add(_chkWizManualRefEnabled);
+            cardManualRef.Controls.Add(lblYoY);
+            cardManualRef.Controls.Add(_numWizManualYoYValue);
+            cardManualRef.Controls.Add(_cmbWizManualYoYMode);
+
+            Panel spacerManual = new Panel { Dock = DockStyle.Top, Height = 5, BackColor = Color.Transparent };
 
             // -----------------------------------------------------------------
             // KART 2: ACENTE TALEP EXCEL'İ YÜKLEME & HIZLI TEKİL/ROUNDTRIP SİMÜLASYON
             // -----------------------------------------------------------------
-            Panel cardAgencyReq = CreateStyledCard(DockStyle.Top, 222);
+            Panel cardAgencyReq = CreateStyledCard(DockStyle.Top, 214);
             AddCardHeaderWithAction(cardAgencyReq, "2. ACENTE GRUP TALEP EXCEL'İ (PARKUR / PAX / TARİH)", false,
                 "🧹 Temizle", (s, e) =>
                 {
@@ -579,36 +674,36 @@ namespace FareWizard
             {
                 Text = "📥 3. Acente Talep Excel'i Yükle",
                 UseMnemonic = false,
-                Location = new Point(12, 36),
-                Size = new Size(218, 30),
+                Location = new Point(12, 35),
+                Size = new Size(216, 28),
                 BackColor = BrandSky,
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 8.5f, FontStyle.Bold),
+                Font = new Font("Segoe UI", 8.25f, FontStyle.Bold),
                 Cursor = Cursors.Hand
             };
             btnLoadAgencyExcel.FlatAppearance.BorderSize = 0;
             btnLoadAgencyExcel.Click += BtnLoadWizardAgencyExcel_Click;
 
-            Button btnPasteAgency = CreateUtilityButton("📋 Yapıştır (Ctrl+V)", 236, 36, 126);
-            btnPasteAgency.Height = 30;
+            Button btnPasteAgency = CreateUtilityButton("📋 Yapıştır (Ctrl+V)", 232, 35, 126);
+            btnPasteAgency.Height = 28;
             btnPasteAgency.Click += (s, e) => PasteWizardAgencyRequestsFromClipboard();
 
             _lblWizAgencyReqStatus = new Label
             {
                 Text = "⚪ Henüz acente talep listesi yüklenmedi",
                 UseMnemonic = false,
-                Location = new Point(12, 71),
-                Size = new Size(350, 16),
-                Font = new Font("Segoe UI", 7.75f, FontStyle.Bold),
+                Location = new Point(12, 67),
+                Size = new Size(346, 15),
+                Font = new Font("Segoe UI", 7.5f, FontStyle.Bold),
                 ForeColor = BrandTextMuted
             };
 
             // Hızlı Tekil / Roundtrip Parkur / PAX / Tarih Ekleme Kutusu
             Panel pnlQuickSim = new Panel
             {
-                Location = new Point(12, 91),
-                Size = new Size(350, 122),
+                Location = new Point(12, 85),
+                Size = new Size(346, 121),
                 BackColor = Color.FromArgb(242, 247, 253)
             };
             pnlQuickSim.Paint += (s, e) =>
@@ -621,11 +716,11 @@ namespace FareWizard
 
             Label lblQuickHdr = new Label
             {
-                Text = "⚡ Hızlı Simülasyon (Örn: CDG-ESB veya CDGESB-ESBCDG):",
+                Text = "⚡ Hızlı Simülasyon (Örn: CDG-ESB veya GYDESB-ESBGYD):",
                 UseMnemonic = false,
                 Location = new Point(8, 5),
                 AutoSize = true,
-                Font = new Font("Segoe UI", 7.75f, FontStyle.Bold),
+                Font = new Font("Segoe UI", 7.65f, FontStyle.Bold),
                 ForeColor = BrandNavy
             };
             pnlQuickSim.Controls.Add(lblQuickHdr);
@@ -634,20 +729,20 @@ namespace FareWizard
             _txtWizQuickRoute = new TextBox { Location = new Point(54, 25), Size = new Size(92, 22), Text = "CDGESB-ESBCDG", Font = new Font("Segoe UI", 8f, FontStyle.Bold) };
 
             Label lblQD = new Label { Text = "Tarih:", Location = new Point(150, 28), AutoSize = true, Font = new Font("Segoe UI", 7.75f, FontStyle.Bold), ForeColor = BrandNavy };
-            _txtWizQuickDate = new TextBox { Location = new Point(186, 25), Size = new Size(76, 22), Text = "14.05.2026", Font = new Font("Segoe UI", 8f) };
+            _txtWizQuickDate = new TextBox { Location = new Point(186, 25), Size = new Size(74, 22), Text = "14.05.2026", Font = new Font("Segoe UI", 8f) };
 
-            Label lblQP = new Label { Text = "PAX:", Location = new Point(266, 28), AutoSize = true, Font = new Font("Segoe UI", 7.75f, FontStyle.Bold), ForeColor = BrandNavy };
-            _numWizQuickPax = new NumericUpDown { Location = new Point(296, 25), Size = new Size(47, 22), Minimum = 1, Maximum = 500, Value = 30, Font = new Font("Segoe UI", 8f, FontStyle.Bold) };
+            Label lblQP = new Label { Text = "PAX:", Location = new Point(263, 28), AutoSize = true, Font = new Font("Segoe UI", 7.75f, FontStyle.Bold), ForeColor = BrandNavy };
+            _numWizQuickPax = new NumericUpDown { Location = new Point(292, 25), Size = new Size(46, 22), Minimum = 1, Maximum = 500, Value = 30, Font = new Font("Segoe UI", 8f, FontStyle.Bold) };
 
             Label lblQA = new Label { Text = "Acente:", Location = new Point(8, 55), AutoSize = true, Font = new Font("Segoe UI", 7.75f, FontStyle.Bold), ForeColor = BrandNavy };
-            _txtWizQuickAgency = new TextBox { Location = new Point(54, 52), Size = new Size(166, 22), Text = "EUROJET TRAVEL", Font = new Font("Segoe UI", 8f) };
+            _txtWizQuickAgency = new TextBox { Location = new Point(54, 52), Size = new Size(162, 22), Text = "EUROJET TRAVEL", Font = new Font("Segoe UI", 8f) };
 
             Button btnQuickAdd = new Button
             {
                 Text = "➕ Ekle & Çalış",
                 UseMnemonic = false,
-                Location = new Point(226, 51),
-                Size = new Size(117, 24),
+                Location = new Point(222, 51),
+                Size = new Size(116, 24),
                 BackColor = Color.FromArgb(14, 138, 62),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
@@ -661,21 +756,21 @@ namespace FareWizard
             {
                 Text = "📚 Havuz: 0 Kayıt",
                 UseMnemonic = false,
-                Location = new Point(8, 80),
-                Size = new Size(335, 16),
+                Location = new Point(8, 79),
+                Size = new Size(330, 15),
                 Font = new Font("Segoe UI", 7.25f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(0, 82, 155)
             };
 
-            Button btnGoPool = CreateUtilityButton("📚 Havuz", 8, 97, 108);
+            Button btnGoPool = CreateUtilityButton("📚 Havuz", 8, 96, 106);
             btnGoPool.Height = 21;
             btnGoPool.Click += (s, e) => SwitchWizardSubTab(1);
 
-            Button btnGoTax = CreateUtilityButton("💰 Vergiler ($)", 120, 97, 108);
+            Button btnGoTax = CreateUtilityButton("💰 Vergiler ($)", 118, 96, 106);
             btnGoTax.Height = 21;
             btnGoTax.Click += (s, e) => SwitchWizardSubTab(2);
 
-            Button btnGoPeak = CreateUtilityButton("🔥 Peak & Mil", 232, 97, 111);
+            Button btnGoPeak = CreateUtilityButton("🔥 Peak & Mil", 228, 96, 110);
             btnGoPeak.Height = 21;
             btnGoPeak.Click += (s, e) => SwitchWizardSubTab(3);
 
@@ -698,24 +793,24 @@ namespace FareWizard
             cardAgencyReq.Controls.Add(_lblWizAgencyReqStatus);
             cardAgencyReq.Controls.Add(pnlQuickSim);
 
-            Panel spacer2 = new Panel { Dock = DockStyle.Top, Height = 6, BackColor = Color.Transparent };
+            Panel spacer2 = new Panel { Dock = DockStyle.Top, Height = 5, BackColor = Color.Transparent };
 
             // -----------------------------------------------------------------
             // KART 3: ANALİZ, TALEP LİSTESİ Base+YR DOLDURMA VE WORD / PDF / EXCEL ÇIKTI
             // -----------------------------------------------------------------
-            Panel cardWizardActions = CreateStyledCard(DockStyle.Fill, 200);
+            Panel cardWizardActions = CreateStyledCard(DockStyle.Top, 174);
             AddCardHeader(cardWizardActions, "3. ANALİZ, TALEP DOLDURMA & RAPOR ÇIKTILARI", true);
 
             Button btnRunAnalysis = new Button
             {
                 Text = "🧙‍♂️  GRUP ÜCRETİ ÇALIŞMASINI HESAPLA / YENİLE",
                 UseMnemonic = false,
-                Location = new Point(12, 35),
-                Size = new Size(350, 32),
+                Location = new Point(12, 34),
+                Size = new Size(346, 30),
                 BackColor = Color.FromArgb(14, 138, 62),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 8.75f, FontStyle.Bold),
+                Font = new Font("Segoe UI", 8.5f, FontStyle.Bold),
                 Cursor = Cursors.Hand
             };
             btnRunAnalysis.FlatAppearance.BorderSize = 0;
@@ -725,12 +820,12 @@ namespace FareWizard
             {
                 Text = "📝  TALEP LİSTESİNİ DOLDUR ('Base+YR' SÜTUNUNA İŞLE)",
                 UseMnemonic = false,
-                Location = new Point(12, 71),
-                Size = new Size(350, 30),
+                Location = new Point(12, 68),
+                Size = new Size(346, 28),
                 BackColor = Color.FromArgb(0, 108, 168),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 8.25f, FontStyle.Bold),
+                Font = new Font("Segoe UI", 8f, FontStyle.Bold),
                 Cursor = Cursors.Hand
             };
             btnFillRequestBaseYr.FlatAppearance.BorderSize = 0;
@@ -741,12 +836,12 @@ namespace FareWizard
             {
                 Text = "📄 Word Raporu (.docx)",
                 UseMnemonic = false,
-                Location = new Point(12, 105),
-                Size = new Size(171, 29),
+                Location = new Point(12, 100),
+                Size = new Size(169, 28),
                 BackColor = Color.FromArgb(24, 90, 188),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 8f, FontStyle.Bold),
+                Font = new Font("Segoe UI", 7.85f, FontStyle.Bold),
                 Cursor = Cursors.Hand
             };
             btnExportWord.FlatAppearance.BorderSize = 0;
@@ -756,12 +851,12 @@ namespace FareWizard
             {
                 Text = "📕 PDF Raporu (.pdf)",
                 UseMnemonic = false,
-                Location = new Point(191, 105),
-                Size = new Size(171, 29),
+                Location = new Point(189, 100),
+                Size = new Size(169, 28),
                 BackColor = Color.FromArgb(180, 28, 44),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 8f, FontStyle.Bold),
+                Font = new Font("Segoe UI", 7.85f, FontStyle.Bold),
                 Cursor = Cursors.Hand
             };
             btnExportPdf.FlatAppearance.BorderSize = 0;
@@ -771,12 +866,12 @@ namespace FareWizard
             {
                 Text = "📊 4 Sayfalı Karşılaştırmalı Excel Raporu (.xlsx)",
                 UseMnemonic = false,
-                Location = new Point(12, 138),
-                Size = new Size(350, 30),
+                Location = new Point(12, 132),
+                Size = new Size(346, 28),
                 BackColor = BrandNavy,
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 8.25f, FontStyle.Bold),
+                Font = new Font("Segoe UI", 8f, FontStyle.Bold),
                 Cursor = Cursors.Hand
             };
             btnExportExcel.FlatAppearance.BorderColor = BrandSky;
@@ -792,6 +887,8 @@ namespace FareWizard
             leftColumn.Controls.Add(cardWizardActions);
             leftColumn.Controls.Add(spacer2);
             leftColumn.Controls.Add(cardAgencyReq);
+            leftColumn.Controls.Add(spacerManual);
+            leftColumn.Controls.Add(cardManualRef);
             leftColumn.Controls.Add(spacer1);
             leftColumn.Controls.Add(cardCompanyData);
 
@@ -1062,12 +1159,31 @@ namespace FareWizard
                 ForeColor = BrandNavy
             };
 
-            Button btnUploadNewPool = new Button
+            Button btnUploadManualSeriesTab2 = new Button
             {
-                Text = "📂 Verilen Ücretler Excel/CSV Yükle",
+                Text = "⭐ Manuel Series Excel Yükle",
                 UseMnemonic = false,
                 Location = new Point(14, 66),
-                Size = new Size(240, 34),
+                Size = new Size(210, 34),
+                BackColor = Color.FromArgb(180, 110, 0),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 8.25f, FontStyle.Bold),
+                Cursor = Cursors.Hand
+            };
+            btnUploadManualSeriesTab2.FlatAppearance.BorderSize = 0;
+            btnUploadManualSeriesTab2.Click += (s, e) => LoadManualSeriesReferenceDialog(true);
+            _toolTip.SetToolTip(btnUploadManualSeriesTab2, "Pusula Series formatındaki eski talep Excel'ini yüksek öncelikli Manuel Series Referansı olarak ekler (Base+YR = toplam vergisiz ücret).");
+
+            Button btnClearManualSeriesTab2 = CreateUtilityButton("🗑 Manuel Ref Temizle", 230, 67, 152);
+            btnClearManualSeriesTab2.Click += (s, e) => ClearManualSeriesReferences();
+
+            Button btnUploadNewPool = new Button
+            {
+                Text = "📂 Havuz Excel/CSV Yükle",
+                UseMnemonic = false,
+                Location = new Point(388, 66),
+                Size = new Size(182, 34),
                 BackColor = BrandNavy,
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
@@ -1079,10 +1195,10 @@ namespace FareWizard
 
             Button btnAppendPool = new Button
             {
-                Text = "➕ Mevcut Havuza Ekle",
+                Text = "➕ Havuza Ekle",
                 UseMnemonic = false,
-                Location = new Point(260, 66),
-                Size = new Size(180, 34),
+                Location = new Point(576, 66),
+                Size = new Size(122, 34),
                 BackColor = BrandSky,
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
@@ -1094,10 +1210,10 @@ namespace FareWizard
 
             Button btnSyncFromAllData = new Button
             {
-                Text = "🔄 All Data (TSV) Dosyasından Mil Prorasyonlu Çek",
+                Text = "🔄 All Data (TSV) Çek",
                 UseMnemonic = false,
-                Location = new Point(446, 66),
-                Size = new Size(356, 34),
+                Location = new Point(704, 66),
+                Size = new Size(168, 34),
                 BackColor = Color.FromArgb(14, 138, 62),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
@@ -1106,12 +1222,12 @@ namespace FareWizard
             };
             btnSyncFromAllData.FlatAppearance.BorderSize = 0;
             btnSyncFromAllData.Click += BtnSyncPastFaresFromAllData_Click;
-            _toolTip.SetToolTip(btnSyncFromAllData, "All Data (master_all_data.tsv) içindeki fiyatlandırılmış tüm grup taleplerini içindeki tüm parkurlar, 6=Seri / G=Hac-Umre / Münferit ayrımı, AirmilesCalculator mil prorasyonu ve Base+YR hesabı ile havuza aktarır.");
+            _toolTip.SetToolTip(btnSyncFromAllData, "All Data (master_all_data.tsv) içindeki fiyatlandırılmış grup taleplerini mil prorasyonu ve Base+YR hesabı ile genel havuza aktarır.");
 
-            Button btnClearPool = CreateUtilityButton("🗑 Havuzu Temizle", 808, 67, 130);
+            Button btnClearPool = CreateUtilityButton("🗑 Havuzu Temizle", 878, 67, 130);
             btnClearPool.Click += (s, e) =>
             {
-                if (MessageBox.Show("Grup ücretleri havuzundaki tüm kayıtları temizlemek istiyor musunuz?",
+                if (MessageBox.Show("Genel grup ücretleri havuzundaki kayıtları temizlemek istiyor musunuz?\n(Yüklediğiniz Manuel Series Referansları korunur.)",
                     "Havuzu Temizle", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                 {
                     _wizPastGivenFares.Clear();
@@ -1124,6 +1240,8 @@ namespace FareWizard
             };
 
             topCard.Controls.Add(_lblWizPoolSummaryBanner);
+            topCard.Controls.Add(btnUploadManualSeriesTab2);
+            topCard.Controls.Add(btnClearManualSeriesTab2);
             topCard.Controls.Add(btnUploadNewPool);
             topCard.Controls.Add(btnAppendPool);
             topCard.Controls.Add(btnSyncFromAllData);
@@ -1132,7 +1250,7 @@ namespace FareWizard
             Panel spacer = new Panel { Dock = DockStyle.Top, Height = 8, BackColor = Color.Transparent };
 
             Panel gridCard = CreateStyledCard(DockStyle.Fill, 400);
-            AddCardHeaderWithAction(gridCard, "📋 YÜKLÜ GRUP ÜCRETLERİ LİSTESİ (GEÇMİŞ & İLERİ TARİHLİ • TÜM PARKURLAR • TOPLAM & Base+YR)", false,
+            AddCardHeaderWithAction(gridCard, "📋 YÜKLÜ GRUP ÜCRETLERİ LİSTESİ (⭐ MANUEL SERIES REFERANSLARI & GENEL HAVUZ)", false,
                 "🧙‍♂️ Ücret Çalışma Masasına Dön", (s, e) => SwitchWizardSubTab(0));
 
             Panel filterBar = new Panel
@@ -1144,7 +1262,7 @@ namespace FareWizard
 
             Label lblSearch = new Label
             {
-                Text = "🔍 Parkur / Acente / Talep Ara:",
+                Text = "🔍 Ara:",
                 UseMnemonic = false,
                 Location = new Point(12, 9),
                 AutoSize = true,
@@ -1153,25 +1271,45 @@ namespace FareWizard
             };
             _txtWizPoolSearch = new TextBox
             {
-                Location = new Point(192, 6),
-                Size = new Size(220, 23),
+                Location = new Point(58, 6),
+                Size = new Size(185, 23),
                 Font = new Font("Segoe UI", 8.5f)
             };
             _txtWizPoolSearch.TextChanged += (s, e) => RefreshPastGivenFaresPoolListView();
 
+            Label lblSrcFilter = new Label
+            {
+                Text = "Kaynak:",
+                UseMnemonic = false,
+                Location = new Point(254, 9),
+                AutoSize = true,
+                Font = new Font("Segoe UI", 8.25f, FontStyle.Bold),
+                ForeColor = BrandNavy
+            };
+            _cmbWizPoolSourceFilter = new ComboBox
+            {
+                Location = new Point(308, 6),
+                Width = 196,
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                Font = new Font("Segoe UI", 8.25f, FontStyle.Bold)
+            };
+            _cmbWizPoolSourceFilter.Items.AddRange(new object[] { "Tümü (Manuel + Havuz)", "⭐ Manuel Series Referansları", "📚 Sadece Genel Havuz" });
+            _cmbWizPoolSourceFilter.SelectedIndex = 0;
+            _cmbWizPoolSourceFilter.SelectedIndexChanged += (s, e) => RefreshPastGivenFaresPoolListView();
+
             Label lblCatFilter = new Label
             {
-                Text = "Grup Tipi:",
+                Text = "Tip:",
                 UseMnemonic = false,
-                Location = new Point(426, 9),
+                Location = new Point(514, 9),
                 AutoSize = true,
                 Font = new Font("Segoe UI", 8.25f, FontStyle.Bold),
                 ForeColor = BrandNavy
             };
             _cmbWizPoolCategoryFilter = new ComboBox
             {
-                Location = new Point(490, 6),
-                Width = 155,
+                Location = new Point(544, 6),
+                Width = 148,
                 DropDownStyle = ComboBoxStyle.DropDownList,
                 Font = new Font("Segoe UI", 8.25f, FontStyle.Bold)
             };
@@ -1183,15 +1321,15 @@ namespace FareWizard
             {
                 Text = "Dönem:",
                 UseMnemonic = false,
-                Location = new Point(658, 9),
+                Location = new Point(702, 9),
                 AutoSize = true,
                 Font = new Font("Segoe UI", 8.25f, FontStyle.Bold),
                 ForeColor = BrandNavy
             };
             _cmbWizPoolPeriodFilter = new ComboBox
             {
-                Location = new Point(710, 6),
-                Width = 155,
+                Location = new Point(754, 6),
+                Width = 136,
                 DropDownStyle = ComboBoxStyle.DropDownList,
                 Font = new Font("Segoe UI", 8.25f, FontStyle.Bold)
             };
@@ -1201,6 +1339,8 @@ namespace FareWizard
 
             filterBar.Controls.Add(lblSearch);
             filterBar.Controls.Add(_txtWizPoolSearch);
+            filterBar.Controls.Add(lblSrcFilter);
+            filterBar.Controls.Add(_cmbWizPoolSourceFilter);
             filterBar.Controls.Add(lblCatFilter);
             filterBar.Controls.Add(_cmbWizPoolCategoryFilter);
             filterBar.Controls.Add(lblPerFilter);

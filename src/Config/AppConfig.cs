@@ -10,12 +10,18 @@ namespace FareWizard
         public bool DarkMode { get; set; }
         public int DefaultAircraftCapacity { get; set; }
         public string LastAllDataFilePath { get; set; }
+        public bool ManualRefAnchorEnabled { get; set; }
+        public string ManualRefYoYIncreaseMode { get; set; } // "PCT" veya "USD"
+        public double ManualRefYoYIncreaseValue { get; set; }
 
         public AppConfig()
         {
             DarkMode = false;
             DefaultAircraftCapacity = 189;
             LastAllDataFilePath = "";
+            ManualRefAnchorEnabled = true;
+            ManualRefYoYIncreaseMode = "PCT";
+            ManualRefYoYIncreaseValue = 3.0;
         }
 
         public static string AppBaseDir
@@ -50,6 +56,12 @@ namespace FareWizard
                 DefaultAircraftCapacity = 189;
             if (LastAllDataFilePath == null)
                 LastAllDataFilePath = "";
+            if (!string.Equals(ManualRefYoYIncreaseMode, "USD", StringComparison.OrdinalIgnoreCase))
+                ManualRefYoYIncreaseMode = "PCT";
+            else
+                ManualRefYoYIncreaseMode = "USD";
+            if (double.IsNaN(ManualRefYoYIncreaseValue) || double.IsInfinity(ManualRefYoYIncreaseValue))
+                ManualRefYoYIncreaseValue = 3.0;
         }
 
         public static AppConfig Load()

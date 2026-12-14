@@ -852,17 +852,41 @@ namespace FareWizard
                 AppendWordTableRow(sb, new string[] { "Talebin Tüm Parkurları", r.FullJourneyRoutes, "Havuz Grup Tipi Kırılımı", r.CategoryBreakdownSummary }, false, "F8FAFD", "002554");
                 sb.Append("</w:tbl>");
 
-                // Maddeler halinde detaylı yorum
+                // Düzenli 4 Başlıklı Analiz Özeti
                 string[] lines = (r.YieldCommentary ?? "").Split(new char[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
-                foreach (string line in lines)
+                foreach (string rawLine in lines)
                 {
-                    AppendWordParagraph(sb, " • " + line.Trim(), false, "152943", 19, null);
+                    string trimmed = rawLine.Trim();
+                    if (string.IsNullOrEmpty(trimmed)) continue;
+                    bool isSectionHdr = trimmed.StartsWith("1. ") || trimmed.StartsWith("2. ") || trimmed.StartsWith("3. ") || trimmed.StartsWith("4. ");
+                    if (isSectionHdr)
+                    {
+                        AppendWordParagraph(sb, trimmed, true, "003B7A", 19, "EBF3FC");
+                    }
+                    else
+                    {
+                        string cleanBullet = trimmed.StartsWith("•") ? trimmed : ("• " + trimmed);
+                        AppendWordParagraph(sb, "  " + cleanBullet, false, "152943", 18, null);
+                    }
                 }
 
-                // Havuzdan eşleşen geçmiş ve ileri tarihli kayıtların tablosu
+                // Manuel Series Referansları öncelikli olmak üzere havuzdan eşleşen geçmiş kayıtların kompakt tablosu
+                List<PastGivenGroupFareRow> combinedRefs = new List<PastGivenGroupFareRow>();
+                if (r.MatchedManualReferenceFares != null && r.MatchedManualReferenceFares.Count > 0)
+                    combinedRefs.AddRange(r.MatchedManualReferenceFares.Take(6));
                 if (r.MatchedPastGivenFares != null && r.MatchedPastGivenFares.Count > 0)
                 {
-                    AppendWordParagraph(sb, "📚 3. Havuzdan Eşleşen Grup Talepleri (Tüm Parkurlar | 6=Seri, G=Hac/Umre, Münferit | Toplam vs Base+YR):", true, "003B7A", 19, "EBF3FC");
+                    foreach (PastGivenGroupFareRow g in r.MatchedPastGivenFares)
+                    {
+                        if (combinedRefs.Count >= 8) break;
+                        if (g != null && !combinedRefs.Contains(g))
+                            combinedRefs.Add(g);
+                    }
+                }
+
+                if (combinedRefs.Count > 0)
+                {
+                    AppendWordParagraph(sb, "📚 Eşleşen Manuel Series & Havuz Kayıtları (Toplam vs Net Base+YR):", true, "003B7A", 19, "EBF3FC");
                     sb.Append(@"<w:tbl><w:tblPr><w:tblW w:w=""5000"" w:type=""pct""/><w:tblBorders>
                       <w:top w:val=""single"" w:sz=""4"" w:space=""0"" w:color=""B8CCE4""/>
                       <w:left w:val=""single"" w:sz=""4"" w:space=""0"" w:color=""B8CCE4""/>
@@ -874,15 +898,15 @@ namespace FareWizard
 
                     AppendWordTableRow(sb, new string[]
                     {
-                        "Dönem", "Talep No", "Statü", "Acente", "Talepteki Tüm Parkurlar", "Kategori / Sınıf",
+                        "Kaynak / Dönem", "Talep No", "Statü", "Acente", "Talepteki Tüm Parkurlar", "Kategori / Sınıf",
                         "Uçuş Tarihi", "PAX", "Toplam Ücret", "Vergi ($)", "Net Base+YR"
                     }, true, "1E4E79", "FFFFFF");
 
                     int pivotYear = r.ParsedFlightDate.HasValue ? r.ParsedFlightDate.Value.Year : DateTime.Today.Year;
-                    foreach (PastGivenGroupFareRow g in r.MatchedPastGivenFares.Take(10))
+                    foreach (PastGivenGroupFareRow g in combinedRefs)
                     {
                         bool isFutureRow = (g.Year >= pivotYear) || (g.ParsedFlightDate.HasValue && g.ParsedFlightDate.Value.Year >= pivotYear);
-                        string periodTag = isFutureRow ? "İLERI TARİH" : "GEÇMİŞ YIL";
+                        string periodTag = g.IsManualReference ? "⭐ MANUEL SERIES" : (isFutureRow ? "İLERİ TARİH" : "GEÇMİŞ YIL");
                         string stText = !string.IsNullOrWhiteSpace(g.Status) ? g.Status.Trim().ToUpperInvariant() : "PC";
                         AppendWordTableRow(sb, new string[]
                         {
@@ -1239,32 +1263,56 @@ namespace FareWizard
 
                 sb.Append(@"<div class=""card-body"">");
 
-                // 1. GÜNLÜK / DOW / TATİL / YIELD MANAGEMENT ANALİZ MADDELERİ
-                sb.Append(@"<h3 class=""sub-sec"" style=""margin-top:0;"">📈 1. SEFER GÜNÜ, DOW (HAFTANIN GÜNÜ), TATİL HAREKETİ VE YIELD MANAGEMENT ANALİZİ</h3>");
+                // Düzenli 4 Başlıklı Analiz Özeti
                 string[] lines = (r.YieldCommentary ?? "").Split(new char[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
-                foreach (string line in lines)
+                foreach (string rawLine in lines)
                 {
-                    sb.AppendFormat(@"<div class=""bullet"">• {0}</div>", EscapeXml(line.Trim()));
+                    string trimmed = rawLine.Trim();
+                    if (string.IsNullOrEmpty(trimmed)) continue;
+                    bool isSectionHdr = trimmed.StartsWith("1. ") || trimmed.StartsWith("2. ") || trimmed.StartsWith("3. ") || trimmed.StartsWith("4. ");
+                    if (isSectionHdr)
+                    {
+                        sb.AppendFormat(@"<h3 class=""sub-sec"" style=""margin-top:6px;margin-bottom:3px;"">{0}</h3>", EscapeXml(trimmed));
+                    }
+                    else
+                    {
+                        string cleanBullet = trimmed.StartsWith("•") ? trimmed : ("• " + trimmed);
+                        sb.AppendFormat(@"<div class=""bullet"">{0}</div>", EscapeXml(cleanBullet));
+                    }
                 }
 
+                List<PastGivenGroupFareRow> combinedHtmlRefs = new List<PastGivenGroupFareRow>();
+                if (r.MatchedManualReferenceFares != null && r.MatchedManualReferenceFares.Count > 0)
+                    combinedHtmlRefs.AddRange(r.MatchedManualReferenceFares.Take(6));
                 if (r.MatchedPastGivenFares != null && r.MatchedPastGivenFares.Count > 0)
                 {
-                    sb.Append(@"<h3 class=""sub-sec"">🗂️ 2. VERİ HAVUZUNDAN EŞLEŞEN GEÇMİŞ &amp; İLERİ TARİHLİ GRUP TALEPLERİ</h3>");
-                    sb.Append("<table style='margin-top:4px;'><thead><tr><th>Dönem</th><th>Talep No</th><th>Statü</th><th>Acente</th><th>Talepteki Tüm Parkurlar</th><th>Kategori / Sınıf</th><th>Tarih</th><th>PAX</th><th>Toplam Ücret</th><th>Vergi ($)</th><th>Net Base+YR</th></tr></thead><tbody>");
+                    foreach (PastGivenGroupFareRow g in r.MatchedPastGivenFares)
+                    {
+                        if (combinedHtmlRefs.Count >= 8) break;
+                        if (g != null && !combinedHtmlRefs.Contains(g))
+                            combinedHtmlRefs.Add(g);
+                    }
+                }
+
+                if (combinedHtmlRefs.Count > 0)
+                {
+                    sb.Append(@"<h3 class=""sub-sec"">🗂️ EŞLEŞEN MANUEL SERIES &amp; HAVUZ KAYITLARI</h3>");
+                    sb.Append("<table style='margin-top:4px;'><thead><tr><th>Kaynak</th><th>Talep No</th><th>Statü</th><th>Acente</th><th>Talepteki Tüm Parkurlar</th><th>Kategori / Sınıf</th><th>Tarih</th><th>PAX</th><th>Toplam Ücret</th><th>Vergi ($)</th><th>Net Base+YR</th></tr></thead><tbody>");
                     int pivotYear = r.ParsedFlightDate.HasValue ? r.ParsedFlightDate.Value.Year : DateTime.Today.Year;
-                    foreach (PastGivenGroupFareRow g in r.MatchedPastGivenFares.Take(8))
+                    foreach (PastGivenGroupFareRow g in combinedHtmlRefs)
                     {
                         bool isFutureRow = (g.Year >= pivotYear) || (g.ParsedFlightDate.HasValue && g.ParsedFlightDate.Value.Year >= pivotYear);
                         string stCode = !string.IsNullOrWhiteSpace(g.Status) ? g.Status.Trim().ToUpperInvariant() : "PC";
+                        string rowStyle = g.IsManualReference ? " style='background:#fff8db;'" : "";
                         sb.AppendFormat(CultureInfo.InvariantCulture,
-                            "<tr><td><b>{0}</b></td><td>{1}</td><td><b>{2}</b></td><td>{3}</td><td><b>{4}</b></td><td>{5} ({6})</td><td>{7}</td><td>{8}</td><td>{9:0} {10}</td><td>{11:0}$</td><td style='font-weight:bold;color:#0e622d;'>{12:0} {10}</td></tr>",
-                            isFutureRow ? "İLERİ TARİH" : "GEÇMİŞ YIL",
+                            "<tr{13}><td><b>{0}</b></td><td>{1}</td><td><b>{2}</b></td><td>{3}</td><td><b>{4}</b></td><td>{5} ({6})</td><td>{7}</td><td>{8}</td><td>{9:0} {10}</td><td>{11:0}$</td><td style='font-weight:bold;color:#0e622d;'>{12:0} {10}</td></tr>",
+                            g.IsManualReference ? "⭐ MANUEL SERIES" : (isFutureRow ? "İLERİ TARİH" : "GEÇMİŞ YIL"),
                             EscapeXml(g.RequestNo), EscapeXml(stCode), EscapeXml(g.AgencyName),
                             EscapeXml(!string.IsNullOrWhiteSpace(g.FullRequestRoutes) ? g.FullRequestRoutes : g.MarketSemiRoute),
                             EscapeXml(g.GroupCategory), EscapeXml(g.ResClass), EscapeXml(g.FlightDateText),
                             g.PaxCount,
                             g.GrossTotalUnitFare > 0 ? g.GrossTotalUnitFare : g.GivenUnitFare, EscapeXml(g.Currency),
-                            g.TaxUsd, g.NetBaseYrUnitFare);
+                            g.TaxUsd, g.NetBaseYrUnitFare, rowStyle);
                     }
                     sb.Append("</tbody></table>");
                 }
@@ -1286,7 +1334,7 @@ namespace FareWizard
             List<UniqueRouteMonthSummary> uniqueRouteMonths = GroupFareWizardEngine.BuildUniqueRouteMonthSummaries(legs);
 
             List<string> summaryPage = new List<string>();
-            summaryPage.Add("AJET GRUP UCRETI CALISMA SIHIRBAZI - SEFER BAZLI DETAYLI ANALIZ RAPORU (INTERAKTIF PDF)");
+            summaryPage.Add("FARE WIZARD - SEFER BAZLI DETAYLI ANALIZ RAPORU (INTERAKTIF PDF)");
             summaryPage.Add(string.Format(CultureInfo.InvariantCulture, "Tarih: {0:dd.MM.yyyy HH:mm} | Toplam Sefer: {1} | Roundtrip Grup: {2}", DateTime.Now, legs.Count, rtSummaries.Count));
             summaryPage.Add("==========================================================================================================");
             summaryPage.Add("1. ONERILEN UCRETLER OZETI (Parkur satirina tiklayarak ilgili analiz sayfasina atlayabilirsiniz):");
@@ -1318,16 +1366,15 @@ namespace FareWizard
                     "SEFER #{0}: {1} ({2}) | Tarih: {3} | Acente: {4} ({5} PAX)   [USTE DON: ONERILEN UCRETLER OZETI (SAYFA 1)]",
                     r.RowNumber, r.MarketSemiRoute, r.FullJourneyRoutes, r.FlightDateText, r.AgencyName, r.RequestedPax));
                 legLines.Add("==========================================================================================================");
-                legLines.Add(string.Format(CultureInfo.InvariantCulture,
-                    "ANA KARAR -> Onerilen Base+YR: LOW {0:0} / HIGH {1:0} {2} | Vergi: +{3:0} USD | Vergi Dahil Toplam: LOW {4:0} / HIGH {5:0} {2}",
-                    r.RecommendedLowBaseYr, r.RecommendedHighBaseYr, r.Currency, r.RouteTaxUsd, r.RecommendedLowTotalWithTax, r.RecommendedHighTotalWithTax));
-                legLines.Add("----------------------------------------------------------------------------------------------------------");
-                legLines.Add("1. SEFER GUNU / DOW / TATIL HAREKETI VE YIELD MANAGEMENT ANALIZI:");
                 string[] commLines = (r.YieldCommentary ?? "").Split(new char[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
                 foreach (string cl in commLines)
                 {
-                    foreach (string wrapped in WrapAsciiText(ToAsciiSafe(cl), 106))
-                        legLines.Add("   " + wrapped);
+                    string t = cl.Trim();
+                    bool isHdr = t.StartsWith("1. ") || t.StartsWith("2. ") || t.StartsWith("3. ") || t.StartsWith("4. ");
+                    if (isHdr && legLines.Count > 2)
+                        legLines.Add("");
+                    foreach (string wrapped in WrapAsciiText(ToAsciiSafe(t), 106))
+                        legLines.Add(isHdr ? wrapped : ("   " + wrapped));
                 }
                 pages.Add(legLines.Take(42).ToList());
             }

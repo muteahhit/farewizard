@@ -1,5 +1,8 @@
 {
   "DarkMode": false,
   "DefaultAircraftCapacity": 189,
-  "LastAllDataFilePath": ""
+  "LastAllDataFilePath": "",
+  "ManualRefAnchorEnabled": true,
+  "ManualRefYoYIncreaseMode": "PCT",
+  "ManualRefYoYIncreaseValue": 3
 }

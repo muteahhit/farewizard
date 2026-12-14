@@ -658,155 +658,145 @@ namespace FareWizard
 
         private static string BuildDetailedYieldCommentary(FareWizardAnalysisResult r)
         {
-            List<string> notes = new List<string>();
+            List<string> lines = new List<string>();
+            string cur = string.IsNullOrWhiteSpace(r.Currency) ? "USD" : r.Currency;
 
-            // 0A. Ramazan / Kurban Bayramı Otomatik Tahmin & Kaydırılmış Bayram Kıyaslaması (Madde 3)
-            if (r.IsReligiousHolidayRequest && !string.IsNullOrWhiteSpace(r.HolidayMovementPredictionNote))
-            {
-                string shiftedFlightInfo = r.HasPastHolidayFlightMatch
-                    ? string.Format(CultureInfo.InvariantCulture, "Geçmiş Bayram Gerçekleşen Ort: %{0:0} LF, {1:0} {2} UNIT_REV ({3} boş koltuk).", r.PastHolidayAvgLfPct, r.PastHolidayAvgUnitRev, r.Currency, r.PastHolidayIdleSeats)
-                    : "Geçmiş bayram tarihleri referans alındı.";
-                notes.Add(string.Format(CultureInfo.InvariantCulture,
-                    "[🌙/🕋 BAYRAM HAREKETİ ALGILANDI & KAYDIRILMIŞ KIYAS]: {0}. Hicri takvim kayması nedeniyle geçen senenin aynı miladi takvim günü bayram olmadığı için yanıltıcıdır; karşılaştırma otomatik olarak geçmiş yılların gerçek bayram dönemleriyle ({1}) yapıldı! {2}",
-                    r.HolidayMovementPredictionNote, r.ShiftedPastHolidayWindowText, shiftedFlightInfo));
-            }
-            else if (r.PastCalendarDateWasHolidayWarning && !string.IsNullOrWhiteSpace(r.PastCalendarDateHolidayWarningText))
-            {
-                notes.Add(string.Format(CultureInfo.InvariantCulture,
-                    "[⚠ BAYRAM KAYMASI AYRIM UYARISI]: {0}",
-                    r.PastCalendarDateHolidayWarningText));
-            }
+            // =================================================================
+            // 1. ÖNERİLEN ÜCRET
+            // =================================================================
+            lines.Add("1. ÖNERİLEN ÜCRET");
+            lines.Add(string.Format(CultureInfo.InvariantCulture,
+                "   • Base+YR (Vergisiz): LOW {0:0} {2} | HIGH {1:0} {2} (Önerilen: {3:0} {2})",
+                r.RecommendedLowBaseYr, r.RecommendedHighBaseYr, cur,
+                r.PrimaryRecommendedBaseYr > 0 ? r.PrimaryRecommendedBaseYr : r.RecommendedLowBaseYr));
 
-            // 0B. Hat özelinde Peak dönemi uyarısı (Madde 1)
-            if (r.IsPeakDate)
-            {
-                notes.Add(string.Format(CultureInfo.InvariantCulture,
-                    "[🔥 HAT ÖZELİNDE PEAK DÖNEMİ]: {0} parkurundaki {1} ({2}) uçuş tarihi tanımlı Peak dönemi ({3}) içindedir! Yüksek talep koruması devrede.",
-                    r.MarketSemiRoute, r.FlightDateText, r.RequestedDayOfWeekName, r.PeakReason));
-            }
+            string sourceTag = r.UsedManualReferenceAnchor
+                ? string.Format(CultureInfo.InvariantCulture, "Manuel Series Ref ({0}, {1})", r.ManualReferenceMatchScope, r.ManualReferenceYoYAppliedText)
+                : (r.DisplacedRetailSeats > 0 ? "Yield İkame Modeli" : "Yield Kapasite Modeli");
+            lines.Add(string.Format(CultureInfo.InvariantCulture,
+                "   • Vergi Dahil Toplam: LOW {0:0} {2} | HIGH {1:0} {2} (Vergi: +{3:0} USD) — Kaynak: {4}",
+                r.RecommendedLowTotalWithTax, r.RecommendedHighTotalWithTax, cur, r.RouteTaxUsd, sourceTag));
 
-            // 0C. Gerçek Uçak Kapasitesi (Geçmiş: CAP/CYCLE & İleri: Kapasite/Konma) ve Yüzdelik Hesabı
-            if (!string.IsNullOrWhiteSpace(r.CapacityFormulaSummary))
-            {
-                notes.Add(string.Format(CultureInfo.InvariantCulture,
-                    "[✈ GERÇEK UÇAK KAPASİTESİ & YÜZDELİK HESABI]: {0} (Talep: {1} PAX).",
-                    r.CapacityFormulaSummary, r.RequestedPax));
-            }
+            // =================================================================
+            // 2. KAPASİTE & DOLULUK
+            // =================================================================
+            lines.Add("2. KAPASİTE & DOLULUK");
+            int activeCap = r.PastRealCapacity > 0 ? r.PastRealCapacity : (r.ForwardRealCapacity > 0 ? r.ForwardRealCapacity : r.AircraftCapacity);
+            string displacePart = r.DisplacedRetailSeats > 0
+                ? string.Format(CultureInfo.InvariantCulture, "İkame: {0} PAX (Marjinal: {1:0} {2})", r.DisplacedRetailSeats, r.MarginalDisplacedSeatFare, cur)
+                : "İkame yok (atıl kapasite içinde)";
+            lines.Add(string.Format(CultureInfo.InvariantCulture,
+                "   • Kapasite & Blok: {0} koltuk ({1} PAX = %{2:0}) | Atıl: {3} koltuk | {4}",
+                activeCap, r.RequestedPax, r.CabinBlockSharePct, r.ReferenceIdleSeats, displacePart));
 
-            // 1. Gün bazlı ve CAP/CYCLE gerçek kapasite analizi
+            List<string> flightMetrics = new List<string>();
             if (r.HasPastDailyMatch)
             {
-                double idlePct = Math.Round(100.0 - r.PastDailyLfPct, 0, MidpointRounding.AwayFromZero);
-                int pCap = r.PastRealCapacity > 0 ? r.PastRealCapacity : r.AircraftCapacity;
-                double pShare = r.PastCapacitySharePct > 0 ? r.PastCapacitySharePct : r.CabinBlockSharePct;
-                notes.Add(string.Format(CultureInfo.InvariantCulture,
-                    "[GÜN BAZLI ANALİZ (Aynı Miladi Tarih • CAP/CYCLE={5} Koltuk)]: Geçen sene aynı takvim gününde ({0}) {1} uçağı %{2:0} doluluk (LF) ve {3:0} {4} birim gelir (UNIT_REV) ile gerçekleşmiş (CAP/CYCLE gerçek kapasite: {5} koltuk, {6} dolu, %{7:0} atıl kapasite = {8} boş koltuk, {9} PAX talebin kapasite yüzdesi: %{10:0}).",
-                    r.PastDailyMatchedDateText, r.MarketSemiRoute, r.PastDailyLfPct, r.PastDailyUnitRev, r.Currency,
-                    pCap, r.PastDailySoldSeats, idlePct, r.PastDailyIdleSeats, r.RequestedPax, pShare));
+                flightMetrics.Add(string.Format(CultureInfo.InvariantCulture, "Geçen Yıl Gün ({0}): %{1:0} LF, {2:0} {3}",
+                    r.PastDailyMatchedDateText, r.PastDailyLfPct, r.PastDailyUnitRev, cur));
             }
-            else if (!r.HasPastDailyMatch && r.HasPastMonthlyMatch)
+            if (r.HasPastMonthlyMatch)
             {
-                int pCap = r.PastRealCapacity > 0 ? r.PastRealCapacity : r.AircraftCapacity;
-                notes.Add(string.Format(CultureInfo.InvariantCulture,
-                    "[GÜN VERİSİ YOK ➔ AY BAZLI BAZ ALINDI (CAP/CYCLE={5} Koltuk)]: Geçen sene bu tam günde sefer kaydı bulunmadığından {0} ayı ortalaması (%{1:0} LF, {2:0} {3} UNIT_REV, CAP/CYCLE={5} koltukta ort. {4} boş koltuk) referans alındı.",
-                    r.PastMonthlyMatchedYm, r.PastMonthlyAvgLfPct, r.PastMonthlyAvgUnitRev, r.Currency, r.PastMonthlyIdleSeats, pCap));
+                flightMetrics.Add(string.Format(CultureInfo.InvariantCulture, "Geçen Yıl Ay ({0}): %{1:0} LF, {2:0} {3}",
+                    r.PastMonthlyMatchedYm, r.PastMonthlyAvgLfPct, r.PastMonthlyAvgUnitRev, cur));
             }
-
-            // 1B. Haftanın Aynı Günü (DOW - Day of Week) Analizi (Madde 2: Sömestr / Okul Tatili Tarih Kaymaları İçin)
             if (r.HasPastDowFlightMatch)
             {
-                notes.Add(string.Format(CultureInfo.InvariantCulture,
-                    "[📅 GEÇEN SENE AYNI HAFTANIN GÜNÜ (DOW: {0}) UÇUŞ ANALİZİ]: Sömestr/tatil başlangıç tarihleri her yıl birkaç gün kayabildiği için geçen sene aynı haftanın günündeki ({1}) uçuşlar incelendi: %{2:0} LF, {3:0} {4} UNIT_REV (ort. {5} boş koltuk).",
-                    r.RequestedDayOfWeekName, r.PastDowEquivalentDateText, r.PastDowFlightLfPct, r.PastDowFlightUnitRev, r.Currency, r.PastDowFlightIdleSeats));
+                flightMetrics.Add(string.Format(CultureInfo.InvariantCulture, "Aynı Gün ({0}): %{1:0} LF, {2:0} {3}",
+                    r.RequestedDayOfWeekName, r.PastDowFlightLfPct, r.PastDowFlightUnitRev, cur));
             }
-            if (!string.IsNullOrWhiteSpace(r.PastDowGivenFaresSummary) && r.PastDowGivenFaresSummary != "-")
-            {
-                notes.Add(string.Format(CultureInfo.InvariantCulture,
-                    "[📅 GEÇEN SENE AYNI GÜN (DOW: {0}) VERİLEN ACENTE TALEPLERİ]: {1}.",
-                    r.RequestedDayOfWeekName, r.PastDowGivenFaresSummary));
-            }
-
-            // 2. Ay bazlı karşılaştırma yorumu
-            if (r.HasPastDailyMatch && r.HasPastMonthlyMatch)
-            {
-                double diffRev = Math.Round(r.PastDailyUnitRev - r.PastMonthlyAvgUnitRev, 0, MidpointRounding.AwayFromZero);
-                double diffLf = Math.Round(r.PastDailyLfPct - r.PastMonthlyAvgLfPct, 0, MidpointRounding.AwayFromZero);
-                string dirText = diffRev >= 3.0
-                    ? string.Format(CultureInfo.InvariantCulture, "ay ortalamasının +{0:0} {1} üzerinde (Yüksek Talep Günü)", diffRev, r.Currency)
-                    : (diffRev <= -3.0
-                        ? string.Format(CultureInfo.InvariantCulture, "ay ortalamasının {0:0} {1} altında (Ay ortalaması ile taban dengelendi)", diffRev, r.Currency)
-                        : "ay ortalaması ile uyumlu");
-
-                notes.Add(string.Format(CultureInfo.InvariantCulture,
-                    "[AY BAZLI KIYAS ({0})]: Ay ortalaması %{1:0} LF ve {2:0} {3} birim gelir (Min:{4:0} - Max:{5:0} {3}, {6} uçuş); talep günü {7} (LF farkı: {8:+0;-0;0}%).",
-                    r.PastMonthlyMatchedYm, r.PastMonthlyAvgLfPct, r.PastMonthlyAvgUnitRev, r.Currency,
-                    r.PastMonthlyMinUnitRev, r.PastMonthlyMaxUnitRev, r.PastMonthlySampleCount, dirText, diffLf));
-            }
-
-            // 3. Acente PAX Talebi vs Atıl Kapasite & İkame (Displacement) + LOW / HIGH Önerilen Ücret Analizi
-            if (r.DisplacedRetailSeats > 0)
-            {
-                notes.Add(string.Format(CultureInfo.InvariantCulture,
-                    "[YIELD İKAME KARARI (LOW & HIGH ÖNERİ)]: Acente {0} PAX (gerçek kapasite {11} koltuğun %{1:0}'i) yer talep ediyor; ancak atıl kapasite {2} koltuk olduğu için acente atıl kapasiteden {3} koltuk daha fazla istemektedir. Münferit yolcudan feragat edilen {3} koltuk için marjinal ikame maliyeti ({4:0} {5}) dahil edildiğinde; düşük ücretlerin ortalaması LOW Base+YR: {6:0} {5} (Vergi +{8:0}$ = {9:0} {5}), yüksek ücretlerin ortalaması HIGH Base+YR: {7:0} {5} (Vergi +{8:0}$ = {10:0} {5}) olarak önerilmiştir.",
-                    r.RequestedPax, r.CabinBlockSharePct, r.ReferenceIdleSeats, r.DisplacedRetailSeats,
-                    r.MarginalDisplacedSeatFare, r.Currency, r.RecommendedLowBaseYr, r.RecommendedHighBaseYr, r.RouteTaxUsd, r.RecommendedLowTotalWithTax, r.RecommendedHighTotalWithTax, r.AircraftCapacity));
-            }
-            else
-            {
-                notes.Add(string.Format(CultureInfo.InvariantCulture,
-                    "[KAPASİTE UYUMU (LOW & HIGH ÖNERİ)]: Acente talebi ({0} PAX • gerçek kapasite {7} koltuğun %{8:0}'i), beklenen atıl kapasitenin ({1} boş koltuk) içinde kalmaktadır (münferit koltuk ikamesi yok). Düşük ücretlerin ortalaması LOW Base+YR: {2:0} {4} (Vergi +{5:0}$ = {6:0} {4}) | Yüksek ücretlerin ortalaması HIGH Base+YR: {3:0} {4} (Vergi +{5:0}$ = {9:0} {4}).",
-                    r.RequestedPax, r.ReferenceIdleSeats, r.RecommendedLowBaseYr, r.RecommendedHighBaseYr, r.Currency, r.RouteTaxUsd, r.RecommendedLowTotalWithTax, r.AircraftCapacity, r.CabinBlockSharePct, r.RecommendedHighTotalWithTax));
-            }
-
-            // 4. İleri Tarihli Güncel (Forward) Rezervasyon Durumu (Kapasite / Konma)
             if (r.HasForwardDailyMatch)
             {
-                int fwCap = r.ForwardRealCapacity > 0 ? r.ForwardRealCapacity : r.AircraftCapacity;
-                double fwShare = r.ForwardCapacitySharePct > 0 ? r.ForwardCapacitySharePct : r.CabinBlockSharePct;
-                notes.Add(string.Format(CultureInfo.InvariantCulture,
-                    "[İLERİ TARİHLİ GÜNCEL DURUM (Kapasite/Konma={6} Koltuk)]: Talep edilen uçuşta şu an %{0:0} güncel LF ({1} dolu, {2} kalan koltuk, Grup Kapasite Payı: %{7:0}) ve {3:0} {4} birim gelir bulunuyor. Grup sonrası tahmini doluluk: %{5:0}.",
-                    r.ForwardDailyLfPct, r.ForwardDailySoldSeats, r.ForwardDailyRemainingSeats,
-                    r.ForwardDailyUnitRev, r.Currency, r.PostGroupProjectedLfPct, fwCap, fwShare));
+                flightMetrics.Add(string.Format(CultureInfo.InvariantCulture, "İleri Güncel: %{0:0} LF ({1} boş), {2:0} {3} ➔ Grup Sonrası %{4:0}",
+                    r.ForwardDailyLfPct, r.ForwardDailyRemainingSeats, r.ForwardDailyUnitRev, cur, r.PostGroupProjectedLfPct));
             }
             else if (r.HasForwardMonthlyMatch)
             {
-                int fwCap = r.ForwardRealCapacity > 0 ? r.ForwardRealCapacity : r.AircraftCapacity;
-                notes.Add(string.Format(CultureInfo.InvariantCulture,
-                    "[İLERİ TARİHLİ AY TRENDİ (Kapasite/Konma={3} Koltuk)]: İleri tarihli raporda ilgili ayın mevcut ortalaması %{0:0} LF ve {1:0} {2} birim gelir.",
-                    r.ForwardMonthlyAvgLfPct, r.ForwardMonthlyAvgUnitRev, r.Currency, fwCap));
+                flightMetrics.Add(string.Format(CultureInfo.InvariantCulture, "İleri Ay ({0}): %{1:0} LF, {2:0} {3}",
+                    r.ForwardMonthlyMatchedYm, r.ForwardMonthlyAvgLfPct, r.ForwardMonthlyAvgUnitRev, cur));
+            }
+            lines.Add("   • Uçuş Verisi: " + (flightMetrics.Count > 0 ? string.Join("  |  ", flightMetrics.ToArray()) : "Geçmiş/ileri uçuş verisi yüklenmedi"));
+
+            // =================================================================
+            // 3. GEÇMİŞ KIYAS & MANUEL REFERANS
+            // =================================================================
+            lines.Add("3. GEÇMİŞ KIYAS & MANUEL REFERANS");
+            if (!string.IsNullOrWhiteSpace(r.ManualReferenceAnchorNote))
+            {
+                lines.Add("   • ⭐ Manuel Series Ref: " + r.ManualReferenceAnchorNote);
+            }
+            else
+            {
+                lines.Add("   • Manuel Series Ref: Bu parkurda yüklü manuel Series kaydı yok");
             }
 
-            // 5. Grup Kategorisi Kırılımı (Seri "6" / Hac-Umre "G" / Münferit)
-            if (!string.IsNullOrWhiteSpace(r.CategoryBreakdownSummary) && r.CategoryBreakdownSummary != "-")
+            List<string> poolParts = new List<string>();
+            if (r.PastDowGivenFaresCount > 0 && r.PastDowGivenAvgNetBaseYr.HasValue)
             {
-                notes.Add(string.Format(CultureInfo.InvariantCulture,
-                    "[HAVUZ GRUP TİPİ KIRILIMI (6=Seri / G=Hac-Umre / Diğer=Münferit)]: {0}.",
-                    r.CategoryBreakdownSummary));
+                poolParts.Add(string.Format(CultureInfo.InvariantCulture, "Aynı Gün ({0}): {1} talep, Ort. Base+YR {2:0} {3}",
+                    r.RequestedDayOfWeekName, r.PastDowGivenFaresCount, r.PastDowGivenAvgNetBaseYr.Value, cur));
+            }
+            if (r.PastGivenAvgNetBaseYr.HasValue && r.PastGivenAvgNetBaseYr.Value > 0)
+            {
+                int matchCnt = r.MatchedPastGivenFares != null ? r.MatchedPastGivenFares.Count : 0;
+                poolParts.Add(string.Format(CultureInfo.InvariantCulture, "Genel Havuz: Ort. Base+YR {0:0} {1} (Brüt {2:0} {1}, {3} eşleşme)",
+                    r.PastGivenAvgNetBaseYr.Value, cur, r.PastGivenAvgFare ?? r.PastGivenAvgNetBaseYr.Value, matchCnt));
+            }
+            if (r.MatchedFutureGivenFares != null && r.MatchedFutureGivenFares.Count > 0)
+            {
+                double futAvgNet = Math.Round(r.MatchedFutureGivenFares.Average(x => x.NetBaseYrUnitFare), 0, MidpointRounding.AwayFromZero);
+                poolParts.Add(string.Format(CultureInfo.InvariantCulture, "İleri Tarih Verilen: {0} talep (Ort. Base+YR {1:0} {2})",
+                    r.MatchedFutureGivenFares.Count, futAvgNet, cur));
+            }
+            if (poolParts.Count > 0)
+            {
+                lines.Add("   • Havuz & DOW Kıyas: " + string.Join("  |  ", poolParts.ToArray()));
+            }
+            else
+            {
+                lines.Add("   • Havuz & DOW Kıyas: Bu parkur/dönem için havuzda geçmiş teklif kaydı yok");
             }
 
-            // 6. Geçmiş Tarihli Verilen Acente Ücretleri (ve varsa Kaydırılmış Bayram Ücretleri)
-            if (r.IsReligiousHolidayRequest && !string.IsNullOrWhiteSpace(r.PastHolidayGivenFaresSummary) && r.PastHolidayGivenFaresSummary != "-")
+            // =================================================================
+            // 4. PEAK, BAYRAM & NOTLAR
+            // =================================================================
+            lines.Add("4. PEAK, BAYRAM & NOTLAR");
+            List<string> riskNotes = new List<string>();
+            if (r.IsReligiousHolidayRequest && !string.IsNullOrWhiteSpace(r.HolidayMovementPredictionNote))
             {
-                notes.Add(string.Format(CultureInfo.InvariantCulture,
-                    "[GEÇMİŞ RAMAZAN/KURBAN BAYRAMLARINDA VERİLEN ÜCRETLER]: {0}.",
-                    r.PastHolidayGivenFaresSummary));
+                string holDetail = r.HasPastHolidayFlightMatch
+                    ? string.Format(CultureInfo.InvariantCulture, " (Geçmiş Bayram Ort: %{0:0} LF, {1:0} {2})", r.PastHolidayAvgLfPct, r.PastHolidayAvgUnitRev, cur)
+                    : "";
+                riskNotes.Add("Bayram: " + r.HolidayMovementPredictionNote + " | Kıyas: " + r.ShiftedPastHolidayWindowText + holDetail);
             }
-            if (!string.IsNullOrWhiteSpace(r.PastDateGivenFaresSummary) && r.PastDateGivenFaresSummary != "-")
+            else if (r.PastCalendarDateWasHolidayWarning && !string.IsNullOrWhiteSpace(r.PastCalendarDateHolidayWarningText))
             {
-                notes.Add(string.Format(CultureInfo.InvariantCulture,
-                    "[GEÇMİŞ TARİHLİ VERİLEN ACENTE ÜCRETLERİ]: {0} ({1}).",
-                    r.PastDateGivenFaresSummary, r.PastMonthGivenFaresSummary));
-            }
-
-            // 7. İleri Tarihli Verilen Acente Ücretleri
-            if (!string.IsNullOrWhiteSpace(r.FutureGivenFaresSummary) && r.FutureGivenFaresSummary != "-")
-            {
-                notes.Add(string.Format(CultureInfo.InvariantCulture,
-                    "[İLERİ TARİHLİ VERİLEN ACENTE ÜCRETLERİ]: {0}.",
-                    r.FutureGivenFaresSummary));
+                riskNotes.Add("Bayram Kayması Uyarısı: " + r.PastCalendarDateHolidayWarningText);
             }
 
-            return string.Join("\n", notes.ToArray());
+            if (r.IsPeakDate)
+            {
+                riskNotes.Add(string.Format(CultureInfo.InvariantCulture, "Peak Dönemi: {0} ({1}) — yüksek talep koruması aktif", r.PeakReason, r.FlightDateText));
+            }
+
+            if (r.HasForwardDailyMatch && r.PostGroupProjectedLfPct > 100.0)
+            {
+                riskNotes.Add(string.Format(CultureInfo.InvariantCulture, "Kritik Kapasite: Grup sonrası doluluk %{0:0} (kapasite aşımı riski)", r.PostGroupProjectedLfPct));
+            }
+
+            if (riskNotes.Count == 0)
+            {
+                lines.Add("   • Normal sezon — Peak, bayram kayması veya kapasite aşımı uyarısı yok.");
+            }
+            else
+            {
+                foreach (string rn in riskNotes)
+                {
+                    lines.Add("   • " + rn);
+                }
+            }
+
+            return string.Join("\n", lines.ToArray());
         }
 
         // =====================================================================

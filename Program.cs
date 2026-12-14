@@ -418,6 +418,155 @@ namespace FareWizard
                     "[PASS] Kalıcı Veri Havuzları Doğrulandı: Geçmiş Uçuş={0:N0}, İleri Uçuş={1:N0}, Verilen Grup Ücretleri={2:N0}, Vergi (USD)={3:N0}, Peak Kuralı={4:N0}",
                     cachedPast.Count, cachedForward.Count, cachedGiven.Count, cachedTaxes.Count, cachedPeaks.Count));
 
+                // 17. Faz 2: Pusula Series Manuel Referans Excel + Base+YR Vergisiz Prorasyon + Dönem/Acente Çapası (350-400 -> 360-410) + 4 Bloklu Kısa Yorum
+                string manualSeriesCsv = Path.Combine(tempDir, "pusula_series_ref.csv");
+                StringBuilder sbSeries = new StringBuilder();
+                sbSeries.AppendLine("NO;AGT NAME;PAX;TALEP NO;DEP DATE 1;FLIGHT NO 1;DEP 1;ARR 1;CLASS 1;FLIGHT NO 2;DEP 2;ARR 2;CLASS 2;DEP DATE 2;FLIGHT NO 3;DEP 3;ARR 3;CLASS 3;FLIGHT NO 4;DEP 4;ARR 4;CLASS 4;Base+YR;GRUP PNR");
+                sbSeries.AppendLine("1;BAKU TURIZM;30;SR-2026-01;15.01.2026;VF501;GYD;ESB;6M;;;;;22.01.2026;VF502;ESB;GYD;6M;;;;;350;ABC123");
+                sbSeries.AppendLine("2;BAKU TURIZM;30;SR-2026-02;12.03.2026;VF501;GYD;ESB;6M;;;;;19.03.2026;VF502;ESB;GYD;6M;;;;;400;DEF456");
+                sbSeries.AppendLine("3;SILKWAY TUR;25;SR-2026-03;10.02.2026;VF601;TAS;ESB;6M;VF602;ESB;SAW;6M;17.02.2026;VF603;ESB;TAS;6M;;;;;450;GHI789");
+                File.WriteAllText(manualSeriesCsv, sbSeries.ToString(), new UTF8Encoding(true));
+
+                List<PastGivenGroupFareRow> parsedManualRefs = GroupFareWizardEngine.ParseManualSeriesReferenceFile(manualSeriesCsv);
+                List<PastGivenGroupFareRow> bakuJanRows = parsedManualRefs.Where(x => x.RequestNo == "SR-2026-01").ToList();
+                List<PastGivenGroupFareRow> bakuMarRows = parsedManualRefs.Where(x => x.RequestNo == "SR-2026-02").ToList();
+                List<PastGivenGroupFareRow> silkway3Seg = parsedManualRefs.Where(x => x.RequestNo == "SR-2026-03").ToList();
+
+                bool seriesParseOk = parsedManualRefs.Count == 7 &&
+                                     bakuJanRows.Count == 2 &&
+                                     bakuJanRows.All(x => x.IsManualReference && x.IsFareNetBaseYr && Math.Abs(x.JourneyBaseYrTotal - 350.0) < 0.05 && Math.Abs(x.NetBaseYrUnitFare - 175.0) < 0.5 && Math.Abs((x.NetBaseYrUnitFare + x.TaxUsd) - x.GrossTotalUnitFare) < 0.5) &&
+                                     bakuMarRows.Count == 2 &&
+                                     bakuMarRows.All(x => x.IsManualReference && x.IsFareNetBaseYr && Math.Abs(x.JourneyBaseYrTotal - 400.0) < 0.05 && Math.Abs(x.NetBaseYrUnitFare - 200.0) < 0.5) &&
+                                     silkway3Seg.Count == 3 &&
+                                     silkway3Seg.All(x => x.IsManualReference && x.IsFareNetBaseYr && Math.Abs(x.JourneyBaseYrTotal - 450.0) < 0.05) &&
+                                     Math.Abs(silkway3Seg.Sum(x => x.NetBaseYrUnitFare) - 450.0) <= 2.5;
+
+                // GYD-ESB + ESB-GYD Şubat 2027 (Oca-Nis dönemi, +10$ toplam artış -> 350-400$ yerine 360-410$)
+                List<AgencyFareRequestInput> gydFebReqs = new List<AgencyFareRequestInput>
+                {
+                    new AgencyFareRequestInput
+                    {
+                        RowNumber = 1, JourneyGroupId = 1, RefNo = "NEW-2027-01", AgencyName = "BAKU TURIZM LTD. STI.",
+                        MarketSemiRoute = "GYD-ESB", FullJourneyRoutes = "GYD-ESB / ESB-GYD", LegDirection = "Gidiş",
+                        FlightDateText = "10/02/2027", ParsedFlightDate = new DateTime(2027, 2, 10), FlightYm = "2027-02",
+                        RequestedPax = 30, TargetCurrency = "USD"
+                    },
+                    new AgencyFareRequestInput
+                    {
+                        RowNumber = 2, JourneyGroupId = 1, RefNo = "NEW-2027-01", AgencyName = "BAKU TURIZM LTD. STI.",
+                        MarketSemiRoute = "ESB-GYD", FullJourneyRoutes = "GYD-ESB / ESB-GYD", LegDirection = "Dönüş",
+                        FlightDateText = "17/02/2027", ParsedFlightDate = new DateTime(2027, 2, 17), FlightYm = "2027-02",
+                        RequestedPax = 30, TargetCurrency = "USD"
+                    }
+                };
+                ManualReferencePricingOptions usd10Opts = new ManualReferencePricingOptions { Enabled = true, YoYMode = "USD", YoYValue = 10.0 };
+                List<FareWizardAnalysisResult> gydUsd10Res = GroupFareWizardEngine.AnalyzeRequests(
+                    gydFebReqs, new List<CompanyFlightMetricRow>(), new List<CompanyFlightMetricRow>(), parsedManualRefs, 189, null, null, usd10Opts);
+                List<RoundtripFareWizardSummary> gydUsd10Rt = GroupFareWizardEngine.BuildRoundtripSummaries(gydUsd10Res);
+
+                bool anchorUsd10Ok = gydUsd10Res.Count == 2 &&
+                                     gydUsd10Res.All(x => x.UsedManualReferenceAnchor && x.ManualReferenceMatchScope == "Aynı Acente • Oca-Nis" && Math.Abs(x.RecommendedLowBaseYr - 180.0) < 0.01 && Math.Abs(x.RecommendedHighBaseYr - 205.0) < 0.01) &&
+                                     gydUsd10Rt.Count == 1 &&
+                                     Math.Abs(gydUsd10Rt[0].RoundtripLowBaseYr - 360.0) < 0.01 &&
+                                     Math.Abs(gydUsd10Rt[0].RoundtripHighBaseYr - 410.0) < 0.01;
+
+                // Yüzde (+%3) modu testi: 350*1.03 = 360.5 (180/bacak -> 360 RT), 400*1.03 = 412 (206/bacak -> 412 RT)
+                ManualReferencePricingOptions pct3Opts = new ManualReferencePricingOptions { Enabled = true, YoYMode = "PCT", YoYValue = 3.0 };
+                List<FareWizardAnalysisResult> gydPct3Res = GroupFareWizardEngine.AnalyzeRequests(
+                    gydFebReqs, new List<CompanyFlightMetricRow>(), new List<CompanyFlightMetricRow>(), parsedManualRefs, 189, null, null, pct3Opts);
+                List<RoundtripFareWizardSummary> gydPct3Rt = GroupFareWizardEngine.BuildRoundtripSummaries(gydPct3Res);
+                bool anchorPct3Ok = gydPct3Rt.Count == 1 &&
+                                    Math.Abs(gydPct3Rt[0].RoundtripLowBaseYr - 360.0) <= 2.0 &&
+                                    Math.Abs(gydPct3Rt[0].RoundtripHighBaseYr - 412.0) <= 2.0;
+
+                // Tam ay (Mart 2027 -> geçen yıl Mart 400$ üst kademe -> birincil öneri HIGH = 205/bacak)
+                AgencyFareRequestInput gydMarReq = new AgencyFareRequestInput
+                {
+                    RowNumber = 1, JourneyGroupId = 1, RefNo = "NEW-2027-02", AgencyName = "BAKU TURIZM",
+                    MarketSemiRoute = "GYD-ESB", FlightDateText = "10/03/2027", ParsedFlightDate = new DateTime(2027, 3, 10),
+                    FlightYm = "2027-03", RequestedPax = 30, TargetCurrency = "USD"
+                };
+                FareWizardAnalysisResult gydMarRes = GroupFareWizardEngine.AnalyzeSingleRequest(
+                    gydMarReq, new List<CompanyFlightMetricRow>(), new List<CompanyFlightMetricRow>(), parsedManualRefs, 189, null, null, usd10Opts);
+                bool exactMonthTierOk = gydMarRes != null &&
+                                        gydMarRes.UsedManualReferenceAnchor &&
+                                        Math.Abs(gydMarRes.PrimaryRecommendedBaseYr - gydMarRes.RecommendedHighBaseYr) < 0.01;
+
+                // Çapa kapalıyken (Enabled = false) Yield motorunu ezmemeli
+                ManualReferencePricingOptions disabledOpts = new ManualReferencePricingOptions { Enabled = false, YoYMode = "USD", YoYValue = 10.0 };
+                FareWizardAnalysisResult gydDisabledRes = GroupFareWizardEngine.AnalyzeSingleRequest(
+                    gydFebReqs[0], new List<CompanyFlightMetricRow>(), new List<CompanyFlightMetricRow>(), parsedManualRefs, 189, null, null, disabledOpts);
+                bool anchorDisabledOk = gydDisabledRes != null &&
+                                        !gydDisabledRes.UsedManualReferenceAnchor &&
+                                        gydDisabledRes.MatchedManualReferenceFares != null &&
+                                        gydDisabledRes.MatchedManualReferenceFares.Count > 0;
+
+                // 4 Bloklu Kısa Yorum + Word/PDF Export doğrulaması
+                string cText = gydUsd10Res[0].YieldCommentary ?? "";
+                bool fourBlockCommentaryOk = cText.Contains("1. ÖNERİLEN ÜCRET") &&
+                                             cText.Contains("2. KAPASİTE & DOLULUK") &&
+                                             cText.Contains("3. GEÇMİŞ KIYAS & MANUEL REFERANS") &&
+                                             cText.Contains("4. PEAK, BAYRAM & NOTLAR") &&
+                                             cText.Contains("Manuel Series Ref");
+
+                string manualDocx = Path.Combine(tempDir, "ManualRef_Out.docx");
+                string manualPdf = Path.Combine(tempDir, "ManualRef_Out.pdf");
+                FareWizardDocumentExporter.ExportAnalysisToWordDocx(manualDocx, gydUsd10Res, gydUsd10Rt);
+                FareWizardDocumentExporter.ExportAnalysisToPdf(manualPdf, gydUsd10Res, gydUsd10Rt);
+                string manualDocxXml = "";
+                if (File.Exists(manualDocx))
+                {
+                    using (ZipArchive z = ZipFile.OpenRead(manualDocx))
+                    {
+                        ZipArchiveEntry eDoc = z.GetEntry("word/document.xml");
+                        if (eDoc != null)
+                        {
+                            using (StreamReader sr = new StreamReader(eDoc.Open(), Encoding.UTF8))
+                                manualDocxXml = sr.ReadToEnd();
+                        }
+                    }
+                }
+                bool manualDocExportOk = File.Exists(manualDocx) && File.Exists(manualPdf) &&
+                                         manualDocxXml.Contains("1. ÖNERİLEN ÜCRET") &&
+                                         manualDocxXml.Contains("MANUEL SERIES");
+
+                // Manuel Series cache kaydet/yükle round-trip (mevcut dosyayı koruyarak)
+                string manualCachePath = GroupFareWizardEngine.ManualSeriesRefsCacheFilePath;
+                bool hadExistingManualCache = File.Exists(manualCachePath);
+                byte[] existingManualCacheBytes = hadExistingManualCache ? File.ReadAllBytes(manualCachePath) : null;
+                bool manualCacheRoundTripOk = false;
+                try
+                {
+                    GroupFareWizardEngine.SaveManualSeriesReferencesToCache(parsedManualRefs);
+                    List<PastGivenGroupFareRow> reloadedManual = GroupFareWizardEngine.LoadManualSeriesReferencesFromCache();
+                    manualCacheRoundTripOk = reloadedManual.Count == parsedManualRefs.Count &&
+                                             reloadedManual.All(x => x.IsManualReference && x.IsFareNetBaseYr) &&
+                                             Math.Abs(reloadedManual[0].JourneyBaseYrTotal - 350.0) < 0.05 &&
+                                             Math.Abs(reloadedManual[0].NetBaseYrUnitFare - 175.0) < 0.5;
+                }
+                finally
+                {
+                    if (hadExistingManualCache && existingManualCacheBytes != null)
+                        File.WriteAllBytes(manualCachePath, existingManualCacheBytes);
+                    else if (File.Exists(manualCachePath))
+                        File.Delete(manualCachePath);
+                }
+
+                if (!seriesParseOk || !anchorUsd10Ok || !anchorPct3Ok || !exactMonthTierOk ||
+                    !anchorDisabledOk || !fourBlockCommentaryOk || !manualDocExportOk || !manualCacheRoundTripOk)
+                {
+                    Console.WriteLine(string.Format(
+                        "[FAIL] Faz 2 Manuel Series Referans / 4 Bloklu Yorum testi başarısız! Parse={0}, Usd10={1}, Pct3={2}, ExactMonth={3}, Disabled={4}, Commentary={5}, DocExport={6}, Cache={7}",
+                        seriesParseOk, anchorUsd10Ok, anchorPct3Ok, exactMonthTierOk,
+                        anchorDisabledOk, fourBlockCommentaryOk, manualDocExportOk, manualCacheRoundTripOk));
+                    return 1;
+                }
+
+                Console.WriteLine(string.Format(
+                    "[PASS] Faz 2 Manuel Series Referans & 4 Bloklu Yorum Testi: GYD-ESB/ESB-GYD 350-400$ (+10$) ➔ {0:0}-{1:0}$ | (+%3) ➔ {2:0}-{3:0}$ | 3-Seg Prorasyon + Cache + Word/PDF doğrulandı.",
+                    gydUsd10Rt[0].RoundtripLowBaseYr, gydUsd10Rt[0].RoundtripHighBaseYr,
+                    gydPct3Rt[0].RoundtripLowBaseYr, gydPct3Rt[0].RoundtripHighBaseYr));
+
                 Console.WriteLine("=== TÜM FARE WIZARD TESTLERİ %100 BAŞARIYLA GEÇTİ ===");
                 return 0;
             }
